@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="TVer、ABEMA、radiko、青空文庫、少年ジャンプ＋など、日本で無料で楽しめる公式エンタメサービス21件を集めたダッシュボード。動画・アニメ・音楽・ラジオ・マンガ・ライブを、時間帯のおすすめ付きで探せます。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="エンタメダッシュボード｜無料で楽しめる日本の公式サービス21件">
+<meta property="og:description" content="見逃しドラマ、アニメ、ラジオ、マンガ、ライブ配信まで。日本で無料で楽しめる高品質なサービスだけを、カテゴリと時間帯のおすすめでまとめました。">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="エンタメダッシュボード｜無料で楽しめる日本の公式サービス21件">
+<meta name="twitter:description" content="TVer・ABEMA・radiko・青空文庫など21件。動画／アニメ／音楽・ラジオ／読書・マンガ／ライブをまとめて探せるページです。">
+<meta name="theme-color" content="#12172E">
+<link rel="icon" href="data:,">
+<title>エンタメダッシュボード｜無料で楽しめる日本の公式サービス21件</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800;900&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F3EF; --surface:#FFFFFF; --surface2:#FFFDF8; --ink:#171A26; --muted:#6B7280; --line:#E8E2D9;
+  --red:#E8321E; --red-dark:#C42614; --navy:#12172E; --teal:#0E7C6B; --gold:#D99A06; --indigo:#1E3A5F;
+  --chip:#EEEBE6;
+  --shadow:0 8px 30px rgba(18,23,46,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0F111A; --surface:#1A1D2E; --surface2:#1E2133; --ink:#F2EFE9; --muted:#9AA0B3; --line:#2A2E44; --chip:#23263A; --shadow:0 8px 30px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Noto Sans JP",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit}
+button,[role="button"]{min-height:44px}
+
+/* Header — compact bar: brand + greeting on the left, clock on the right */
+.topbar{background:var(--navy);color:#fff;padding:14px 20px;position:relative;overflow:hidden}
+.topbar::after{content:"";position:absolute;right:-46px;top:-72px;width:150px;height:150px;border-radius:50%;background:var(--red);opacity:.85}
+.topbar-inner{max-width:1120px;margin:0 auto;position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:8px 20px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;min-width:0}
+.brand-name{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:19px;letter-spacing:.03em;white-space:nowrap;margin:0}
+.brand-name span{color:#FF8A7A}
+.greet{font-size:13px;color:rgba(255,255,255,.78)}
+.greet #greeting{font-weight:800;color:#fff}
+.clockbox{display:flex;align-items:baseline;gap:12px}
+.clock{font-size:30px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.02em;white-space:nowrap}
+.date{font-size:12.5px;opacity:.88;white-space:nowrap}
+.live-dot{display:inline-block;width:8px;height:8px;background:#4ADE80;border-radius:50%;margin-right:6px;box-shadow:0 0 0 4px rgba(74,222,128,.25);vertical-align:middle}
+
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px 40px}
+
+/* widgets */
+.widgets{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 16px}
+.widget{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 16px;box-shadow:var(--shadow)}
+.widget b{font-size:20px;line-height:1.1;display:block;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.widget span{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.05em}
+.widget .widget-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.widget.accent{ background:var(--red); color:#fff; border-color:var(--red)}
+.widget.accent span{color:rgba(255,255,255,.85)}
+
+/* now */
+.now-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;display:grid;grid-template-columns:1.15fr .85fr;gap:18px;box-shadow:var(--shadow);margin-bottom:18px}
+.now-card h2{margin:0;font-size:20px;line-height:1.3}
+.now-card p{margin:8px 0 0;color:var(--muted);font-size:14px;line-height:1.7}
+.pill{display:inline-flex;align-items:center;gap:6px;background:#FFF1F0;color:var(--red);border:1px solid #FFD6D1;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.04em}
+@media(prefers-color-scheme:dark){.pill{background:#2E1A18;border-color:#4A2622}}
+.now-list{display:flex;flex-direction:column;gap:8px}
+.now-item{display:flex;gap:12px;align-items:center;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.now-item strong{font-size:14px}
+.now-item small{color:var(--muted);display:block;font-size:12px}
+.mini-badge{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:18px;flex-shrink:0}
+
+/* controls */
+.controls{position:sticky;top:0;z-index:10;background:var(--bg);padding:12px 0 10px}
+.search{position:relative}
+.search input{width:100%;padding:14px 16px 14px 44px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:15px;outline:none}
+.search input:focus{border-color:var(--red)}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.5}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tab{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:9px 16px;border-radius:999px;font-weight:700;font-size:13px;cursor:pointer}
+.tab.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab.fav.active{background:var(--red);border-color:var(--red);color:#fff}
+
+.section-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:26px 0 14px;padding-bottom:10px;border-bottom:2px solid var(--ink)}
+.section-head h2{margin:0;font-size:21px;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900}
+.section-head p{margin:0;color:var(--muted);font-size:13px;font-weight:700}
+
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;position:relative;transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease}
+.card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(18,23,46,.12);border-color:#D8D0C2}
+@media(prefers-color-scheme:dark){.card:hover{border-color:#3A3F5E;box-shadow:0 16px 36px rgba(0,0,0,.45)}}
+@media(prefers-reduced-motion:reduce){.card:hover{transform:none}}
+.card-top{display:flex;gap:12px;align-items:flex-start}
+.logo{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:20px;flex-shrink:0;letter-spacing:.02em;box-shadow:0 6px 14px rgba(18,23,46,.18)}
+.card h3{margin:0;font-size:16px;line-height:1.3}
+.card h3 a:hover{color:var(--red);text-decoration:underline}
+.cat{font-size:11px;font-weight:800;letter-spacing:.07em;color:var(--muted);text-transform:uppercase}
+.desc{font-size:13.5px;color:#3A3F52;line-height:1.65;flex:1}
+@media(prefers-color-scheme:dark){.desc{color:#C6C9D6}}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;background:var(--chip);color:var(--ink)}
+.tag.free{background:#E6F4EA;color:#137333}
+.tag.limited{background:#FEF3C7;color:#92400E}
+@media(prefers-color-scheme:dark){.tag.free{background:#123324;color:#6EE7A0}.tag.limited{background:#33270A;color:#FCD34D}}
+.card-foot{display:flex;gap:8px;align-items:center;margin-top:4px}
+.open-btn{flex:1;display:inline-flex;justify-content:center;align-items:center;gap:6px;background:var(--ink);color:var(--bg);padding:10px 12px;border-radius:999px;font-weight:800;font-size:13px;min-height:44px}
+.open-btn:hover{background:var(--red);color:#fff}
+.fav-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;cursor:pointer;font-size:18px;line-height:1}
+.fav-btn.active{background:#FFF1F0;border-color:#FFB4AB;color:var(--red)}
+.note{font-size:12px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
+
+/* spotlight */
+.spotlight{display:grid;grid-template-columns:1.3fr .7fr;gap:12px;margin-bottom:6px}
+.spot-main{border-radius:20px;padding:24px;color:#fff;position:relative;overflow:hidden;min-height:220px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(155deg,#12172E 0%,#1B2A52 52%,#0E7C6B 115%);box-shadow:var(--shadow)}
+.spot-main::after{content:"";position:absolute;right:-44px;top:-44px;width:170px;height:170px;border-radius:50%;border:28px solid rgba(255,255,255,.08);pointer-events:none}
+.spot-main h3{margin:8px 0 6px;font-size:25px;line-height:1.3;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;position:relative;z-index:1}
+.spot-main p,.spot-main>div{position:relative;z-index:1}
+.spot-main p{margin:0;opacity:.9;font-size:14px;max-width:520px}
+.spot-side{display:flex;flex-direction:column;gap:12px}
+.spot-mini{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}
+.spot-mini h4{margin:4px 0 4px;font-size:15px}
+.spot-mini p{margin:0;color:var(--muted);font-size:13px}
+
+/* bottom sections */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.info-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
+.info-card h3{margin:0 0 10px;font-size:16px}
+.info-card ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.8;color:#3A3F52}
+@media(prefers-color-scheme:dark){.info-card ul{color:#C6C9D6}}
+.schedule{width:100%;border-collapse:collapse;font-size:13.5px}
+.schedule td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.schedule td:first-child{font-weight:800;white-space:nowrap;width:92px}
+.schedule tr:last-child td{border-bottom:none}
+.empty{grid-column:1/-1;text-align:center;padding:36px 16px;background:var(--surface);border:1px dashed var(--line);border-radius:18px;color:var(--muted)}
+.random-bar{background:var(--ink);color:var(--bg);border-radius:16px;padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:18px}
+.random-bar strong{font-size:15px}
+.random-bar p{margin:2px 0 0;opacity:.8;font-size:13px}
+.btn-red{background:var(--red);color:#fff;border:none;padding:12px 20px;border-radius:999px;font-weight:900;cursor:pointer}
+.btn-red:active{transform:scale(.98)}
+#randomResult{font-size:14px;background:rgba(255,255,255,.12);padding:10px 14px;border-radius:12px;display:none;width:100%}
+footer{margin-top:32px;padding:20px 0 4px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.8}
+.footer-brand{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:15px;color:var(--ink);margin-bottom:6px}
+.footer-brand span{color:var(--red)}
+
+@media(max-width:860px){
+  .widgets{grid-template-columns:repeat(2,1fr)}
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .now-card,.spotlight,.two-col{grid-template-columns:1fr}
+  .clock{font-size:26px}
+}
+@media(max-width:520px){
+  .grid{grid-template-columns:1fr}
+  .topbar{padding:12px 16px}
+  .topbar::after{width:110px;height:110px;right:-40px;top:-56px;opacity:.6}
+  .brand-name{font-size:17px}
+  .clock{font-size:24px}
+  .date{font-size:11.5px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <h1 class="brand-name">エンタメ<span>ダッシュボード</span></h1>
+      <span class="greet"><span id="greeting">こんばんは</span></span>
+    </div>
+    <div class="clockbox" aria-label="現在時刻">
+      <div class="clock"><span class="live-dot"></span><span id="clock">--:--:--</span></div>
+      <div class="date" id="dateLabel">読み込み中…</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- Controls: search + category filter, reachable immediately -->
+  <div class="controls">
+    <div class="search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input id="searchInput" type="search" placeholder="サービス名・キーワードで探す（例：ドラマ、アニメ、ラジオ、マンガ）" aria-label="検索">
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-cat="all">すべて</button>
+      <button class="tab" data-cat="video">📺 動画</button>
+      <button class="tab" data-cat="anime">🎬 アニメ</button>
+      <button class="tab" data-cat="music">🎵 音楽・ラジオ</button>
+      <button class="tab" data-cat="read">📚 読書・マンガ</button>
+      <button class="tab" data-cat="live">🔴 ライブ・ゲーム</button>
+      <button class="tab fav" data-cat="fav">★ お気に入り</button>
+    </div>
+  </div>
+
+  <div class="widgets">
+    <div class="widget accent"><span class="widget-label">収録サービス</span><b>21 サービス</b><span style="color:#fff;opacity:.9;font-weight:500;letter-spacing:0">すべて公式・無料枠あり</span></div>
+    <div class="widget"><span class="widget-label">動画・見逃し</span><b>6 件</b><span>TVer / ABEMA など</span></div>
+    <div class="widget"><span class="widget-label">お気に入り</span><b id="favCount">0 件</b><span>各カードの ★ で追加</span></div>
+    <div class="widget"><span class="widget-label">今の時間帯</span><b id="slotLabel">夜</b><span id="slotSub">くつろぎタイム</span></div>
+  </div>
+
+  <!-- Now recommendation -->
+  <section class="now-card" aria-label="時間帯別おすすめ">
+    <div>
+      <span class="pill" id="nowPill">🌙 この時間のおすすめ</span>
+      <h2 id="nowTitle">夜のくつろぎセット</h2>
+      <p id="nowDesc">1日の終わりは、見逃しドラマとアニメ、静かな読書がちょうどいい時間です。無理に全部見なくて大丈夫 — 気になるものを1つだけ開いてみてください。</p>
+    </div>
+    <div class="now-list" id="nowList"></div>
+  </section>
+
+  <div class="section-head">
+    <h2 id="gridTitle">すべてのサービス</h2>
+    <p id="gridCount">21件</p>
+  </div>
+  <div class="grid" id="grid"></div>
+
+  <!-- Spotlight -->
+  <div class="spotlight" style="margin-top:18px">
+    <article class="spot-main">
+      <span class="pill" style="align-self:flex-start;background:#fff;color:#12172E;border:none">✦ 今日のイチオシ</span>
+      <h3 id="spotTitle">夜は TVer で見逃しドラマをまとめて</h3>
+      <p id="spotDesc">放送後1週間は無料で見られる番組が中心。気になっていたドラマやバラエティを、寝る前に1話だけでも。</p>
+      <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+        <a id="spotLink" href="https://tver.jp/" target="_blank" rel="noopener" style="background:#fff;color:#12172E;padding:10px 18px;border-radius:999px;font-weight:900;font-size:13px;display:inline-flex;align-items:center;min-height:44px">TVer を開く →</a>
+        <button onclick="pickRandom()" style="background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.4);padding:10px 16px;border-radius:999px;font-weight:800;cursor:pointer">🎲 迷ったらランダム</button>
+      </div>
+    </article>
+    <div class="spot-side">
+      <div class="spot-mini">
+        <span class="cat">アニメ好きに</span>
+        <h4>ABEMA アニメチャンネルは24時間流しっぱなし</h4>
+        <p>最新話の無料配信や一挙放送が多く、選ぶ手間なく「ながら見」に最適です。</p>
+        <a href="https://abema.tv/" target="_blank" rel="noopener" style="font-weight:800;font-size:13px;color:var(--red)">ABEMA を開く →</a>
+      </div>
+      <div class="spot-mini">
+        <span class="cat">聴くエンタメ</span>
+        <h4>radiko なら地元のラジオがスマホでそのまま</h4>
+        <p>タイムフリーで過去1週間分も聴けます。配達中や移動中の相棒に。</p>
+        <a href="https://radiko.jp/" target="_blank" rel="noopener" style="font-weight:800;font-size:13px;color:var(--red)">radiko を開く →</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="random-bar">
+    <div>
+      <strong>何を見るか決まらないときは</strong>
+      <p>ボタンを押すと、収録サービスの中から1つをランダムで提案します。</p>
+    </div>
+    <button class="btn-red" onclick="pickRandom()">🎲 ランダムで選ぶ</button>
+    <div id="randomResult"></div>
+  </div>
+
+  <div class="two-col">
+    <div class="info-card">
+      <h3>⏰ 時間帯別・楽しみ方ガイド</h3>
+      <table class="schedule">
+        <tr><td>朝 5–11時</td><td><strong>ニュース＋ラジオ</strong> — らじる★らじる、radikoで1日の流れを掴む</td></tr>
+        <tr><td>昼 11–17時</td><td><strong>バラエティ＋YouTube</strong> — 休憩に短い動画や見逃しをサクッと</td></tr>
+        <tr><td>夜 17–23時</td><td><strong>ドラマ＋アニメ</strong> — TVer、ABEMAのゴールデンタイム</td></tr>
+        <tr><td>深夜 23–5時</td><td><strong>読書＋ポッドキャスト</strong> — 青空文庫、カクヨム、Spotifyで静かに</td></tr>
+      </table>
+    </div>
+    <div class="info-card">
+      <h3>💡 無料で長く楽しむコツ</h3>
+      <ul>
+        <li><strong>TVerは「マイリスト」</strong>に入れておくと配信終了前に気づけます。期限は多くが放送後1週間です。</li>
+        <li><strong>ABEMAは無料の「ベーシック」</strong>で十分楽しめます。有料プレミアムは広告なし・ダウンロード用です。</li>
+        <li><strong>マンガアプリは「待てば無料」</strong>が基本。毎日コツコツ開くのが一番お得です。</li>
+        <li><strong>青空文庫・カクヨム・なろう</strong>は完全無料で広告も少なめ。名作が読み放題です。</li>
+        <li>このページのサービスはすべて<strong>公式の無料サービス／無料プラン</strong>です。無料でここまで楽しめるのが一番のお得です。</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-brand">エンタメ<span>ダッシュボード</span></div>
+    日本国内で利用できる公式の無料エンタメサービスへのリンク集です。各サービスの番組・配信内容や無料範囲は変更される場合があります。最新情報は各公式サイトでご確認ください。らじる★らじるは登録・受信契約不要で無料で聴けます。radikoのエリア外聴取は有料プランが必要です。
+  </footer>
+</div>
+
+<script>
+var SERVICES = [
+  {id:"tver", name:"TVer", cat:"video", catLabel:"動画", color:"#E8321E", mark:"T", desc:"民放の見逃し配信の定番。ドラマ・バラエティ・アニメが放送後約1週間、無料で見られます。", tags:["完全無料","見逃し"], free:"free", note:"配信期限あり — マイリスト登録がおすすめ", url:"https://tver.jp/"},
+  {id:"abema", name:"ABEMA", cat:"video", catLabel:"動画 / アニメ", color:"#000000", mark:"A", desc:"ニュース、ドラマ、アニメ、スポーツまで24時間編成のチャンネルが無料。アニメチャンネルが特に充実。", tags:["無料ベーシック","24時間放送"], free:"free", note:"一部プレミアム限定作品あり", url:"https://abema.tv/"},
+  {id:"youtube", name:"YouTube", cat:"video", catLabel:"動画", color:"#FF0000", mark:"▶", desc:"公式アニメ配信、音楽ライブ、解説動画まで何でも揃う最大の動画プラットフォーム。", tags:["完全無料","ライブ配信"], free:"free", note:"公式チャンネルを選ぶと安心・高画質", url:"https://www.youtube.com/"},
+  {id:"niconico", name:"ニコニコ動画", cat:"video", catLabel:"動画", color:"#252525", mark:"ニ", desc:"コメントが流れる独特の視聴体験。アニメ、ゲーム実況、ボカロ、ニコニコ生放送も。", tags:["無料会員","生放送"], free:"free", note:"アニメ公式配信も多数あり", url:"https://www.nicovideo.jp/"},
+  {id:"rakutentv", name:"Rakuten TV", cat:"video", catLabel:"動画", color:"#BF0000", mark:"R", desc:"無料で見られる映画・ドラマ・アニメ作品が常時入れ替わりで配信されています。", tags:["無料作品あり","映画"], free:"limited", note:"レンタル・購入作品と混在 — 「無料」表記を確認", url:"https://tv.rakuten.co.jp/"},
+  {id:"nhkworld", name:"NHK WORLD-JAPAN", cat:"video", catLabel:"動画", color:"#003366", mark:"W", desc:"日本の文化・観光・ニュースを世界向けに配信。国内でも無料で視聴でき、オンデマンドも豊富。", tags:["完全無料","オンデマンド"], free:"free", note:"英語中心 — 日本語番組もあり", url:"https://www3.nhk.or.jp/nhkworld/"},
+  {id:"abema-anime", name:"ABEMA アニメ", cat:"anime", catLabel:"アニメ", color:"#6C2BD9", mark:"あ", desc:"ABEMA内のアニメ専門チャンネル。新作の無料配信や人気作の一挙放送が頻繁にあります。", tags:["一挙放送","新作無料"], free:"free", note:"放送スケジュールはアプリでチェック", url:"https://abema.tv/now-on-air/animation"},
+  {id:"bandai", name:"バンダイチャンネル", cat:"anime", catLabel:"アニメ", color:"#E60012", mark:"バ", desc:"ガンダムシリーズなど、バンダイ作品の無料配信が定期的に行われています。", tags:["無料配信あり","ガンダム"], free:"limited", note:"月額見放題がメイン — 無料話を活用", url:"https://www.b-ch.com/"},
+  {id:"yt-anime", name:"YouTube 公式アニメ", cat:"anime", catLabel:"アニメ", color:"#7C3AED", mark:"ア", desc:"アニメタイムズ、フル☆アニメTVなど公式チャンネルで期間限定の全話無料配信がよく行われます。", tags:["期間限定 全話無料"], free:"free", note:"「全話無料」で検索すると見つけやすい", url:"https://www.youtube.com/results?search_query=%E3%82%A2%E3%83%8B%E3%83%A1+%E5%85%A8%E8%A9%B1%E7%84%A1%E6%96%99"},
+  {id:"spotify", name:"Spotify", cat:"music", catLabel:"音楽・ポッドキャスト", color:"#1DB954", mark:"S", desc:"無料プランでも膨大な楽曲とポッドキャストが聴けます。日本のポッドキャスト番組も急増中。", tags:["無料プラン","ポッドキャスト"], free:"free", note:"無料プランはシャッフル再生・広告あり（スマホ）", url:"https://open.spotify.com/"},
+  {id:"ytmusic", name:"YouTube Music", cat:"music", catLabel:"音楽", color:"#FF0000", mark:"♪", desc:"公式音源からライブ映像、レアなカバーまで。無料プランでも幅広く聴けます。", tags:["無料プラン","ライブ音源"], free:"free", note:"バックグラウンド再生は有料プランのみ", url:"https://music.youtube.com/"},
+  {id:"radiko", name:"radiko", cat:"music", catLabel:"ラジオ", color:"#00A0E9", mark:"r", desc:"AM・FMラジオをスマホで。タイムフリー機能で過去1週間の番組を後から聴けます。", tags:["タイムフリー","エリア内無料"], free:"free", note:"エリア外は radikoプレミアム（有料）", url:"https://radiko.jp/"},
+  {id:"rajiru", name:"NHKラジオ らじる★らじる", cat:"music", catLabel:"ラジオ", color:"#009944", mark:"ら", desc:"NHKラジオ第1・第2・FMの配信と聴き逃し。登録も受信契約も不要で、そのまま無料で聴けます。語学、落語、朗読などNHKならではの番組が揃います。", tags:["完全無料","登録・契約不要","聴き逃し"], free:"free", note:"NHKのラジオはこれでOK — 語学番組の復習にも最適", url:"https://www.nhk.or.jp/radio/"},
+  {id:"aozora", name:"青空文庫", cat:"read", catLabel:"読書", color:"#2B579A", mark:"青", desc:"著作権の切れた名作文学が無料で読み放題。夏目漱石、太宰治、宮沢賢治など約1万7000作品。", tags:["完全無料","名作文学"], free:"free", note:"縦書き表示対応のリーダーアプリと相性◎", url:"https://www.aozora.gr.jp/"},
+  {id:"kakuyomu", name:"カクヨム", cat:"read", catLabel:"読書", color:"#FF6B00", mark:"カ", desc:"KADOKAWAの小説投稿サイト。異世界ファンタジーから日常小説まで、無料で大量に読めます。", tags:["完全無料","Web小説"], free:"free", note:"アニメ化作品の原作も多数", url:"https://kakuyomu.jp/"},
+  {id:"narou", name:"小説家になろう", cat:"read", catLabel:"読書", color:"#4A90D9", mark:"な", desc:"国内最大の小説投稿サイト。人気作は書籍化・アニメ化も。ジャンル検索が細かくできます。", tags:["完全無料","Web小説"], free:"free", note:"長編が多いので寝る前の読み始めに注意", url:"https://syosetu.com/"},
+  {id:"piccoma", name:"ピッコマ", cat:"read", catLabel:"マンガ", color:"#FFD400", mark:"ピ", desc:"「待てば¥0」で人気マンガ・Webtoonが無料で読めます。韓流Webtoonの品揃えが豊富。", tags:["待てば無料","Webtoon"], free:"limited", note:"毎日少しずつ読むのがお得", url:"https://piccoma.com/"},
+  {id:"jumpplus", name:"少年ジャンプ＋", cat:"read", catLabel:"マンガ", color:"#E60012", mark:"J", desc:"集英社の公式マンガアプリ／サイト。話題作の初回全話無料や連載の最新話無料が魅力。", tags:["最新話無料","公式"], free:"limited", note:"『SPY×FAMILY』など人気連載を掲載", url:"https://shonenjumpplus.com/"},
+  {id:"linemanga", name:"LINEマンガ", cat:"read", catLabel:"マンガ", color:"#06C755", mark:"L", desc:"無料連載が毎日更新。0円で読める作品数が多く、Webtoonから国内マンガまで幅広い。", tags:["無料連載","毎日更新"], free:"limited", note:"無料分だけでも十分なボリューム", url:"https://manga.line.me/"},
+  {id:"twitch", name:"Twitch", cat:"live", catLabel:"ライブ・ゲーム", color:"#9146FF", mark:"T", desc:"ゲーム配信の世界最大プラットフォーム。日本の配信者も多く、eスポーツ大会も無料観戦可能。", tags:["完全無料","ゲーム配信"], free:"free", note:"推し配信者の通知ONがおすすめ", url:"https://www.twitch.tv/"},
+  {id:"ytlive", name:"YouTube ライブ", cat:"live", catLabel:"ライブ", color:"#CC0000", mark:"●", desc:"ニュースライブ、音楽ライブ、ゲーム実況、VTuber配信まで。24時間ニュースも無料で流れています。", tags:["完全無料","24時間ニュース"], free:"free", note:"ABEMAニュースやANNのライブもYouTubeで配信", url:"https://www.youtube.com/feed/live"}
+];
+
+var state = { cat:"all", query:"", favs:{} };
+var grid = document.getElementById('grid');
+
+function render(){
+  var list = SERVICES.filter(function(s){
+    if(state.cat==="fav" && !state.favs[s.id]) return false;
+    if(state.cat!=="all" && state.cat!=="fav" && s.cat!==state.cat) return false;
+    if(state.query){
+      var q = state.query.toLowerCase();
+      var hay = (s.name+" "+s.desc+" "+s.catLabel+" "+s.tags.join(" ")).toLowerCase();
+      if(hay.indexOf(q)===-1) return false;
+    }
+    return true;
+  });
+  document.getElementById('gridCount').textContent = list.length + "件";
+  document.getElementById('gridTitle').textContent = state.cat==="fav" ? "お気に入り" : state.cat==="all" ? "すべてのサービス" : document.querySelector('.tab.active') ? document.querySelector('.tab.active').textContent.replace(/^[^\s]+\s/,'') : "サービス";
+  if(list.length===0){
+    grid.innerHTML = '<div class="empty"><strong style="font-size:16px;color:var(--ink)">見つかりませんでした</strong><br>検索ワードを変えるか、別のカテゴリを選んでみてください。<br>お気に入りは各カードの ★ から追加できます。</div>';
+    return;
+  }
+  grid.innerHTML = list.map(function(s){
+    var fav = state.favs[s.id];
+    return '<article class="card">'
+      + '<div class="card-top"><div class="logo" style="background:'+s.color+'">'+s.mark+'</div>'
+      + '<div style="flex:1;min-width:0"><div class="cat">'+s.catLabel+'</div><h3><a href="'+s.url+'" target="_blank" rel="noopener">'+s.name+'</a></h3></div>'
+      + '<button class="fav-btn'+(fav?' active':'')+'" onclick="toggleFav(\''+s.id+'\')" aria-label="お気に入り">'+(fav?'★':'☆')+'</button></div>'
+      + '<p class="desc">'+s.desc+'</p>'
+      + '<div class="tags">'+ s.tags.map(function(t){return '<span class="tag '+(s.free==='free'?'free':'limited')+'">'+t+'</span>'}).join('') +'</div>'
+      + '<div class="note">'+s.note+'</div>'
+      + '<div class="card-foot"><a class="open-btn" href="'+s.url+'" target="_blank" rel="noopener">開く →</a></div>'
+      + '</article>';
+  }).join('');
+  updateFavCount();
+}
+function toggleFav(id){ state.favs[id]=!state.favs[id]; if(!state.favs[id]) delete state.favs[id]; render(); }
+function updateFavCount(){ document.getElementById('favCount').textContent = Object.keys(state.favs).length + " 件"; }
+
+document.getElementById('tabs').addEventListener('click', function(e){
+  if(!e.target.classList.contains('tab')) return;
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active')});
+  e.target.classList.add('active');
+  state.cat = e.target.dataset.cat;
+  render();
+});
+document.getElementById('searchInput').addEventListener('input', function(e){ state.query = e.target.value.trim(); render(); });
+
+function pickRandom(){
+  var s = SERVICES[Math.floor(Math.random()*SERVICES.length)];
+  var box = document.getElementById('randomResult');
+  box.style.display='block';
+  box.innerHTML = '🎲 今日のおすすめは <strong>'+s.name+'</strong> — '+s.desc+' <a href="'+s.url+'" target="_blank" rel="noopener" style="text-decoration:underline;font-weight:800">開く →</a>';
+  box.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+/* Clock + time slot */
+var SLOTS = [
+  {h:[5,11], greet:"おはようございます", label:"朝", sub:"ニュースとラジオで始める", pill:"🌅 朝のおすすめ", title:"朝のスタートセット", desc:"出かける前にニュースをチェックして、移動中はラジオ。朝ドラの見逃しもこの時間にどうぞ。", picks:["rajiru","radiko","nhkworld"], spotTitle:"朝は らじる★らじるでニュースとラジオを", spotDesc:"NHKラジオの配信は登録も受信契約も不要で、そのまま無料で聴けます。通勤・通学前にサッとどうぞ。", spotName:"らじる★らじる", spotUrl:"https://www.nhk.or.jp/radio/"},
+  {h:[11,17], greet:"こんにちは", label:"昼", sub:"休憩にサクッと動画", pill:"☀️ 昼のおすすめ", title:"昼休みのリフレッシュ", desc:"お昼休みは短めのバラエティやYouTubeがちょうどいい長さ。マンガ1話分もおすすめです。", picks:["tver","youtube","jumpplus"], spotTitle:"昼休みは TVer のバラエティがちょうどいい", spotDesc:"30分前後の番組が多く、1本見て気持ちを切り替えるのに最適です。", spotName:"TVer", spotUrl:"https://tver.jp/"},
+  {h:[17,23], greet:"こんばんは", label:"夜", sub:"くつろぎタイム", pill:"🌙 この時間のおすすめ", title:"夜のくつろぎセット", desc:"1日の終わりは、見逃しドラマとアニメ、静かな読書がちょうどいい時間です。気になるものを1つだけ開いてみてください。", picks:["tver","abema","aozora"], spotTitle:"夜は TVer で見逃しドラマをまとめて", spotDesc:"放送後1週間は無料で見られる番組が中心。気になっていたドラマやバラエティを、寝る前に1話だけでも。", spotName:"TVer", spotUrl:"https://tver.jp/"},
+  {h:[23,29], greet:"おつかれさまです", label:"深夜", sub:"静かに楽しむ時間", pill:"🌃 深夜のおすすめ", title:"深夜の静かなエンタメ", desc:"音量控えめで楽しめる読書とポッドキャスト、アニメの一挙見が深夜向きです。", picks:["kakuyomu","spotify","abema-anime"], spotTitle:"深夜は静かに — カクヨムで1話だけ", spotDesc:"Web小説は1話が短く、寝る前でも区切りよく読めます。続きが気になる作品に出会えるかも。", spotName:"カクヨム", spotUrl:"https://kakuyomu.jp/"}
+];
+function currentSlot(h){
+  if(h>=5 && h<11) return SLOTS[0];
+  if(h>=11 && h<17) return SLOTS[1];
+  if(h>=17 && h<23) return SLOTS[2];
+  return SLOTS[3];
+}
+function tick(){
+  var now = new Date();
+  var hh = String(now.getHours()).padStart(2,'0'), mm=String(now.getMinutes()).padStart(2,'0'), ss=String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('clock').textContent = hh+":"+mm+":"+ss;
+  var days=["日","月","火","水","木","金","土"];
+  document.getElementById('dateLabel').textContent = now.getFullYear()+"年"+(now.getMonth()+1)+"月"+now.getDate()+"日（"+days[now.getDay()]+"） 日本時間";
+  var slot = currentSlot(now.getHours());
+  document.getElementById('greeting').textContent = slot.greet;
+  document.getElementById('slotLabel').textContent = slot.label;
+  document.getElementById('slotSub').textContent = slot.sub;
+  document.getElementById('nowPill').textContent = slot.pill;
+  document.getElementById('nowTitle').textContent = slot.title;
+  document.getElementById('nowDesc').textContent = slot.desc;
+  document.getElementById('spotTitle').textContent = slot.spotTitle;
+  document.getElementById('spotDesc').textContent = slot.spotDesc;
+  var sl = document.getElementById('spotLink'); sl.href = slot.spotUrl; sl.textContent = slot.spotName+" を開く →";
+  var picksHtml = slot.picks.map(function(id){
+    var s = SERVICES.find(function(x){return x.id===id});
+    if(!s) return "";
+    return '<a class="now-item" href="'+s.url+'" target="_blank" rel="noopener"><span class="mini-badge" style="background:'+s.color+'">'+s.mark+'</span><span><strong>'+s.name+'</strong><small>'+s.note+'</small></span><span style="margin-left:auto">→</span></a>';
+  }).join('');
+  document.getElementById('nowList').innerHTML = picksHtml;
+}
+tick(); setInterval(tick,1000);
+render();
+</script>
+</body>
+</html>
