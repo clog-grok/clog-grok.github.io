@@ -19,7 +19,7 @@
       --muted: #8e8e93;
       --ice: #9ecbff;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body { margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
@@ -38,8 +38,16 @@
       display: block; text-decoration: none; color: inherit;
       background: var(--card); border: 1px solid var(--line);
       border-radius: 16px; padding: 16px 16px 14px;
+      transition: transform .12s ease, border-color .12s ease;
     }
+    a.card:active { transform: scale(.985); border-color: #3a3a3c; }
     a.card.ice { border-color: #243044; }
+    a.card.ext {
+      border-color: #3d2f56;
+      background: linear-gradient(180deg, #241b38, var(--card));
+    }
+    a.card.ext:active { border-color: #54427a; }
+    a.card.ext .tag { background: #5b4bc4; color: #fff; }
     .tag {
       display: inline-block; font-size: 0.68rem; padding: 3px 8px;
       border-radius: 999px; margin-bottom: 8px; font-weight: 600;
@@ -59,10 +67,18 @@
     <h1>ツール</h1>
     <p class="lead">公開中のものだけ並べます。</p>
     <p class="lead" style="margin-top:-12px"><a href="./wip.html" style="color:var(--ice);text-decoration:none">試作中はこちら →</a></p>
+    <div class="list" style="margin-bottom:12px">
+      <a class="card ext" href="https://muse.ai/s/entamedatusiyubodo-xtm7axq02xsaxyxz/-lp6IwL_TVUpaaBhfY5au7_-aoM8N5ZrOSvUILXUytc" target="_blank" rel="noopener">
+        <span class="tag">NEW</span>
+        <p class="name">エンタメダッシュボード</p>
+        <p class="desc">無料で楽しめる日本の動画・音楽・ラジオ・読書など21件を1か所に。</p>
+        <p class="go">開く ↗</p>
+      </a>
+    </div>
     <div class="list" id="list"><p class="status">読み込み中…</p></div>
     <p class="section" id="iceHead" hidden>隣のアイス</p>
     <div class="list" id="iceList"></div>
-    <footer>一覧の名前は各ファイルの＜title＞を使います。</footer>
+    <footer>clog-grok</footer>
   </main>
   <script>
   (function () {
