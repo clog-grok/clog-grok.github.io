@@ -70,13 +70,21 @@ button,[role="button"]{min-height:44px}
 .now-item small{color:var(--muted);display:block;font-size:12px}
 .mini-badge{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:18px;flex-shrink:0}
 
-/* controls */
-.controls{position:sticky;top:0;z-index:10;background:var(--bg);padding:12px 0 10px}
-.search{position:relative}
-.search input{width:100%;padding:14px 16px 14px 44px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:15px;outline:none}
+/* controls — one slim sticky row only: category button + search button */
+.controls{position:sticky;top:0;z-index:10;background:var(--bg);padding:10px 0 8px}
+.bar-row{display:flex;gap:8px;align-items:stretch}
+.search-toggle{display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap;max-width:52%;flex-shrink:0}
+.search-toggle:hover{border-color:var(--red)}
+.search-toggle:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.search-toggle.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.search-toggle-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.search{position:relative;margin-top:10px}
+.search[hidden]{display:none !important}
+.search-close{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;min-height:36px;border-radius:50%;border:none;background:var(--chip);color:var(--ink);cursor:pointer;font-size:14px;line-height:1;display:grid;place-items:center}
+.search input{width:100%;padding:14px 48px 14px 44px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:15px;outline:none}
 .search input:focus{border-color:var(--red)}
 .search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.5}
-.cat-toggle{width:100%;margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-weight:800;font-size:14px;cursor:pointer;text-align:left}
+.cat-toggle{flex:1;min-width:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-weight:800;font-size:14px;cursor:pointer;text-align:left}
 .cat-toggle:hover{border-color:var(--red)}
 .cat-toggle:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .cat-toggle-left{display:flex;align-items:center;gap:10px;min-width:0}
@@ -183,16 +191,22 @@ footer{margin-top:32px;padding:20px 0 4px;border-top:1px solid var(--line);color
 </header>
 
 <div class="wrap">
-  <!-- Controls: search + category filter, reachable immediately -->
+  <!-- Controls: one slim sticky row — category button + search button. Search field appears only on demand. -->
   <div class="controls">
-    <div class="search">
+    <div class="bar-row">
+      <button type="button" id="catToggle" class="cat-toggle" aria-expanded="false" aria-controls="tabs">
+        <span class="cat-toggle-left"><span class="cat-toggle-title">カテゴリ</span><span class="cat-toggle-current" id="catCurrent">すべて</span></span>
+        <span class="cat-toggle-arrow" aria-hidden="true">▼</span>
+      </button>
+      <button type="button" id="searchToggle" class="search-toggle" aria-expanded="false" aria-controls="searchPanel">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span class="search-toggle-label" id="searchToggleLabel">検索</span>
+      </button>
+    </div>
+    <div class="search" id="searchPanel" hidden>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
       <input id="searchInput" type="search" placeholder="サービス名・キーワードで探す（例：ドラマ、アニメ、ラジオ、マンガ）" aria-label="検索">
+      <button type="button" class="search-close" id="searchClose" aria-label="検索を閉じる">✕</button>
     </div>
-    <button type="button" id="catToggle" class="cat-toggle" aria-expanded="false" aria-controls="tabs">
-      <span class="cat-toggle-left"><span class="cat-toggle-title">カテゴリ</span><span class="cat-toggle-current" id="catCurrent">すべて</span></span>
-      <span class="cat-toggle-arrow" aria-hidden="true">▼</span>
-    </button>
     <div class="tabs" id="tabs" hidden>
       <button class="tab active" data-cat="all">すべて</button>
       <button class="tab" data-cat="video">📺 動画</button>
@@ -356,12 +370,41 @@ function updateFavCount(){ document.getElementById('favCount').textContent = Obj
 var catToggleBtn = document.getElementById('catToggle');
 var tabsEl = document.getElementById('tabs');
 var catCurrentEl = document.getElementById('catCurrent');
+var searchToggleBtn = document.getElementById('searchToggle');
+var searchPanel = document.getElementById('searchPanel');
+var searchInputEl = document.getElementById('searchInput');
+var searchToggleLabel = document.getElementById('searchToggleLabel');
+function setSearchOpen(open){
+  searchPanel.hidden = !open;
+  searchToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if(open){
+    tabsEl.hidden = true;
+    catToggleBtn.setAttribute('aria-expanded', 'false');
+    setTimeout(function(){ searchInputEl.focus(); }, 30);
+  }
+}
 function setCatOpen(open){
   tabsEl.hidden = !open;
   catToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if(open) setSearchOpen(false);
 }
 catToggleBtn.addEventListener('click', function(){
   setCatOpen(tabsEl.hidden);
+});
+searchToggleBtn.addEventListener('click', function(){
+  setSearchOpen(searchPanel.hidden);
+});
+document.getElementById('searchClose').addEventListener('click', function(){
+  searchInputEl.value = '';
+  state.query = '';
+  searchToggleLabel.textContent = '検索';
+  searchToggleBtn.classList.remove('active');
+  render();
+  setSearchOpen(false);
+  searchToggleBtn.focus();
+});
+searchInputEl.addEventListener('keydown', function(e){
+  if(e.key === 'Escape') setSearchOpen(false);
 });
 document.getElementById('tabs').addEventListener('click', function(e){
   if(!e.target.classList.contains('tab')) return;
@@ -372,7 +415,12 @@ document.getElementById('tabs').addEventListener('click', function(e){
   render();
   setCatOpen(false);
 });
-document.getElementById('searchInput').addEventListener('input', function(e){ state.query = e.target.value.trim(); render(); });
+searchInputEl.addEventListener('input', function(e){
+  state.query = e.target.value.trim();
+  searchToggleLabel.textContent = state.query ? state.query : '検索';
+  searchToggleBtn.classList.toggle('active', !!state.query);
+  render();
+});
 
 function pickRandom(){
   var s = SERVICES[Math.floor(Math.random()*SERVICES.length)];
