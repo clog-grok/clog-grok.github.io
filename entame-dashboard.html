@@ -33,34 +33,20 @@ a{color:inherit;text-decoration:none}
 button,input{font:inherit}
 button,[role="button"]{min-height:44px}
 
-/* Header — compact bar: brand + greeting on the left, clock on the right */
-.topbar{background:var(--navy);color:#fff;padding:14px 20px;position:relative;overflow:hidden}
-.topbar::after{content:"";position:absolute;right:-46px;top:-72px;width:150px;height:150px;border-radius:50%;background:var(--red);opacity:.85}
-.topbar-inner{max-width:1120px;margin:0 auto;position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:8px 20px;flex-wrap:wrap}
-.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;min-width:0}
-.brand-name{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:19px;letter-spacing:.03em;white-space:nowrap;margin:0}
-.brand-name span{color:#FF8A7A}
-.greet{font-size:13px;color:rgba(255,255,255,.78)}
-.greet #greeting{font-weight:800;color:#fff}
-.clockbox{display:flex;align-items:baseline;gap:12px}
-.clock{font-size:30px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.02em;white-space:nowrap}
-.date{font-size:12.5px;opacity:.88;white-space:nowrap}
-.live-dot{display:inline-block;width:8px;height:8px;background:#4ADE80;border-radius:50%;margin-right:6px;box-shadow:0 0 0 4px rgba(74,222,128,.25);vertical-align:middle}
+/* Mini clock — one small line only; no title header (the shell already shows the title) */
+.mini-meta{display:flex;align-items:center;gap:8px;padding:10px 2px 0;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden}
+.mini-meta .clock{font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;font-size:13px}
+.live-dot{display:inline-block;width:7px;height:7px;background:#22C55E;border-radius:50%;box-shadow:0 0 0 3px rgba(34,197,94,.22);flex-shrink:0}
 
 .wrap{max-width:1120px;margin:0 auto;padding:0 16px 40px}
 
-/* widgets */
-.widgets{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 16px}
-.widget{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 16px;box-shadow:var(--shadow)}
-.widget b{font-size:20px;line-height:1.1;display:block;margin:4px 0 2px;font-variant-numeric:tabular-nums}
-.widget span{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.05em}
-.widget .widget-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase}
-.widget.accent{ background:var(--red); color:#fff; border-color:var(--red)}
-.widget.accent span{color:rgba(255,255,255,.85)}
+/* summary strip — the old stat widgets, compressed into one slim line */
+.summary-strip{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;padding:2px 2px 12px;font-size:12.5px;color:var(--muted)}
+.summary-strip b{color:var(--ink);font-variant-numeric:tabular-nums}
 
 /* now */
 .now-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;display:grid;grid-template-columns:1.15fr .85fr;gap:18px;box-shadow:var(--shadow);margin-bottom:18px}
-.now-card h2{margin:0;font-size:20px;line-height:1.3}
+.now-card h1{margin:0;font-size:20px;line-height:1.3}
 .now-card p{margin:8px 0 0;color:var(--muted);font-size:14px;line-height:1.7}
 .pill{display:inline-flex;align-items:center;gap:6px;background:#FFF1F0;color:var(--red);border:1px solid #FFD6D1;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.04em}
 @media(prefers-color-scheme:dark){.pill{background:#2E1A18;border-color:#4A2622}}
@@ -161,36 +147,17 @@ footer{margin-top:32px;padding:20px 0 4px;border-top:1px solid var(--line);color
 .footer-brand span{color:var(--red)}
 
 @media(max-width:860px){
-  .widgets{grid-template-columns:repeat(2,1fr)}
   .grid{grid-template-columns:repeat(2,1fr)}
   .now-card,.spotlight,.two-col{grid-template-columns:1fr}
-  .clock{font-size:26px}
 }
 @media(max-width:520px){
   .grid{grid-template-columns:1fr}
-  .topbar{padding:12px 16px}
-  .topbar::after{width:110px;height:110px;right:-40px;top:-56px;opacity:.6}
-  .brand-name{font-size:17px}
-  .clock{font-size:24px}
-  .date{font-size:11.5px}
 }
 </style>
 </head>
 <body>
-<header class="topbar">
-  <div class="topbar-inner">
-    <div class="brand">
-      <h1 class="brand-name">エンタメ<span>ダッシュボード</span></h1>
-      <span class="greet"><span id="greeting">こんばんは</span></span>
-    </div>
-    <div class="clockbox" aria-label="現在時刻">
-      <div class="clock"><span class="live-dot"></span><span id="clock">--:--:--</span></div>
-      <div class="date" id="dateLabel">読み込み中…</div>
-    </div>
-  </div>
-</header>
-
 <div class="wrap">
+  <div class="mini-meta" aria-label="現在時刻"><span class="live-dot" aria-hidden="true"></span><span class="clock" id="clock">--:--:--</span><span id="dateLabel">読み込み中…</span></div>
   <!-- Controls: one slim sticky row — category button + search button. Search field appears only on demand. -->
   <div class="controls">
     <div class="bar-row">
@@ -218,18 +185,18 @@ footer{margin-top:32px;padding:20px 0 4px;border-top:1px solid var(--line);color
     </div>
   </div>
 
-  <div class="widgets">
-    <div class="widget accent"><span class="widget-label">収録サービス</span><b>21 サービス</b><span style="color:#fff;opacity:.9;font-weight:500;letter-spacing:0">すべて公式・無料枠あり</span></div>
-    <div class="widget"><span class="widget-label">動画・見逃し</span><b>6 件</b><span>TVer / ABEMA など</span></div>
-    <div class="widget"><span class="widget-label">お気に入り</span><b id="favCount">0 件</b><span>各カードの ★ で追加</span></div>
-    <div class="widget"><span class="widget-label">今の時間帯</span><b id="slotLabel">夜</b><span id="slotSub">くつろぎタイム</span></div>
+  <div class="summary-strip" aria-label="概要">
+    <span>収録 <b>21サービス</b>（公式・無料枠あり）</span>
+    <span>動画・見逃し <b>6件</b></span>
+    <span>★お気に入り <b id="favCount">0 件</b></span>
+    <span>今の時間帯 <b id="slotLabel">夜</b>・<span id="slotSub">くつろぎタイム</span></span>
   </div>
 
   <!-- Now recommendation -->
   <section class="now-card" aria-label="時間帯別おすすめ">
     <div>
       <span class="pill" id="nowPill">🌙 この時間のおすすめ</span>
-      <h2 id="nowTitle">夜のくつろぎセット</h2>
+      <h1 id="nowTitle">夜のくつろぎセット</h1>
       <p id="nowDesc">1日の終わりは、見逃しドラマとアニメ、静かな読書がちょうどいい時間です。無理に全部見なくて大丈夫 — 気になるものを1つだけ開いてみてください。</p>
     </div>
     <div class="now-list" id="nowList"></div>
@@ -448,9 +415,8 @@ function tick(){
   var hh = String(now.getHours()).padStart(2,'0'), mm=String(now.getMinutes()).padStart(2,'0'), ss=String(now.getSeconds()).padStart(2,'0');
   document.getElementById('clock').textContent = hh+":"+mm+":"+ss;
   var days=["日","月","火","水","木","金","土"];
-  document.getElementById('dateLabel').textContent = now.getFullYear()+"年"+(now.getMonth()+1)+"月"+now.getDate()+"日（"+days[now.getDay()]+"） 日本時間";
+  document.getElementById('dateLabel').textContent = (now.getMonth()+1)+"月"+now.getDate()+"日（"+days[now.getDay()]+"）";
   var slot = currentSlot(now.getHours());
-  document.getElementById('greeting').textContent = slot.greet;
   document.getElementById('slotLabel').textContent = slot.label;
   document.getElementById('slotSub').textContent = slot.sub;
   document.getElementById('nowPill').textContent = slot.pill;
