@@ -1,0 +1,1234 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>ジャグラー設定判別ツール</title>
+<style>
+  :root{
+    --bg:#101114; --panel:#1a1c20; --panel2:#22242a; --line:#33363f;
+    --text:#f2f2f0; --sub:#a7abb5; --gold:#f5b301; --gold-ink:#1a1400;
+    --lamp:#ff5252; --good:#43d17c; --warn:#ffb020; --bad:#ff6b6b;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+    line-height:1.5;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  main{max-width:720px;margin:0 auto;padding:10px 12px 28px}
+  button,select,summary,input{min-height:44px;font:inherit}
+  button{cursor:pointer}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:10px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .row-machine{display:grid;grid-template-columns:1.55fr .9fr;gap:8px}
+  .machine-select-row{display:flex;gap:6px;align-items:stretch}
+  .machine-select-row select{flex:1;min-width:0}
+  #btnMachineHelp{flex:none;width:40px;min-height:44px;border-radius:10px;
+    border:1px solid var(--line);background:var(--panel2);color:var(--sub);
+    font-size:1rem;font-weight:800;line-height:1;padding:0}
+  #btnMachineHelp:active{color:var(--gold);border-color:var(--gold)}
+  label{display:block;font-size:.82rem;color:var(--sub);margin:0 0 4px;font-weight:600}
+  select,input[type="number"],input[type="text"]{
+    width:100%;background:var(--panel2);color:var(--text);
+    border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:1rem;
+  }
+  select:focus,input:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:transparent}
+  .tai input{font-size:1.35rem;font-weight:700;text-align:center}
+  .slider-row{display:grid;grid-template-columns:4.4rem 1fr 4.8rem;align-items:center;gap:8px;margin-top:6px}
+  .slider-row label{margin:0;font-size:.92rem;color:var(--text)}
+  .slider-row input[type="number"]{font-size:1.2rem;font-weight:700;text-align:center;padding:6px 2px}
+  .slider-row.grape-slider{grid-template-columns:6rem 1fr 4.3rem}
+  input[type="range"]{width:100%;margin:0;accent-color:var(--gold);min-height:44px}
+  /* リセットは機種ラベルの右に置く（右上の?タブとは離れ、行は増やさない） */
+  .machine-label-row{display:flex;align-items:center;gap:8px;min-height:30px;margin:0 0 4px}
+  .machine-label-row label{margin:0}
+  .row-machine .tai label{min-height:30px;display:flex;align-items:center;margin:0 0 4px}
+  .btn-reset{flex:none;
+    background:var(--panel2);color:var(--sub);border:1px solid var(--line);
+    border-radius:8px;padding:0 10px;font-size:.8rem;font-weight:700;min-height:30px;height:30px}
+  .btn-reset:active{color:var(--gold);border-color:var(--gold)}
+  details{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+  summary{cursor:pointer;color:var(--sub);font-size:.9rem;font-weight:600;display:flex;align-items:center;padding:4px 0}
+  #grapeDetails summary{
+    list-style:none;background:var(--panel2);border:1px solid var(--line);
+    border-radius:10px;padding:8px 12px;color:var(--text);gap:8px;min-height:48px}
+  #grapeDetails summary::-webkit-details-marker{display:none}
+  #grapeDetails summary:active{border-color:var(--gold)}
+  #grapeDetails .tri{color:var(--gold);font-size:.95rem;line-height:1;flex:none;
+    transition:transform .15s}
+  #grapeDetails[open] .tri{transform:rotate(90deg)}
+  #grapeDetails .sum-hint{margin-left:auto;color:var(--sub);font-size:.8rem;font-weight:600;flex:none}
+  #grapeDetails .hint-close{display:none}
+  #grapeDetails[open] .hint-open{display:none}
+  #grapeDetails[open] .hint-close{display:inline}
+  #btnGrapeHelp{flex:none;width:36px;height:36px;min-height:36px;border-radius:50%;
+    border:1px solid var(--line);background:var(--panel);color:var(--sub);
+    font-size:.95rem;font-weight:800;line-height:1;padding:0}
+  #btnGrapeHelp:active{color:var(--gold);border-color:var(--gold)}
+  #grapeGames::placeholder,#grape::placeholder{font-size:.8rem}
+  details .inner{padding:4px 0 8px}
+  .note{font-size:.82rem;color:var(--sub);margin:6px 0 0}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .btn-primary{background:var(--gold);color:var(--gold-ink);border:none;border-radius:12px;font-size:1.05rem;font-weight:800;padding:12px 8px}
+  .btn-secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;font-size:1.05rem;font-weight:700;padding:12px 8px}
+  .btn-primary:active,.btn-secondary:active{transform:translateY(1px)}
+  #msg{display:none;margin-top:10px;padding:9px 11px;border-radius:10px;font-size:.9rem;background:#2a2110;border:1px solid #57450f;color:#ffd76a}
+  #msg.err{background:#2c1414;border-color:#5c2323;color:#ff9d9d}
+  /* result */
+  #result{display:none}
+  .bars-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .bars-head h2{font-size:1.12rem;margin:0}
+  .bars-head .meta{font-size:.88rem;color:var(--sub);font-weight:700;white-space:nowrap}
+  .substats{display:flex;gap:8px 16px;flex-wrap:wrap;margin-top:12px;padding-top:10px;
+    border-top:1px solid var(--line);font-size:.95rem;color:var(--sub)}
+  .substats b{color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .substats .high b{color:var(--good);font-size:1.15rem}
+  .judge{margin-top:10px;padding:9px 12px;border-radius:10px;font-size:.92rem;line-height:1.45;background:var(--panel2)}
+  .judge strong{font-size:1.08rem}
+  .judge.cant{background:#2c1414;border:1px solid #5c2323}
+  .judge.cant strong{color:var(--bad)}
+  .judge.goodj strong{color:var(--good)}
+  .judge.warnj strong{color:var(--warn)}
+  .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;text-align:center}
+  .facts div{background:var(--panel2);border-radius:10px;padding:7px 2px}
+  .facts .k{font-size:.72rem;color:var(--sub);font-weight:700}
+  .facts .v{font-size:1.02rem;font-weight:800}
+  .bars{margin-top:10px}
+  .bar-row{display:grid;grid-template-columns:3.6rem 1fr 4.8rem;align-items:center;gap:10px;margin:8px 0;font-size:1.05rem}
+  .bar-label{font-weight:700;white-space:nowrap}
+  .bar-track{background:#26282f;border-radius:8px;height:30px;overflow:hidden}
+  .bar-fill{height:100%;background:linear-gradient(90deg,#1f8fe0,#57c8f5);border-radius:8px;min-width:3px;transition:width .25s}
+  .bar-fill.hi{background:linear-gradient(90deg,#2ea85f,var(--good))}
+  .bar-fill.mid{background:linear-gradient(90deg,#2b7fb8,#4aa8d8)}
+  .bar-pct{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .bar-pct.hi{color:var(--good)}
+  .grape-note{margin-top:12px;display:grid;gap:8px}
+  .grape-row{display:grid;grid-template-columns:5.6rem 1fr auto;align-items:baseline;
+    column-gap:10px;row-gap:2px;background:var(--panel2);border-radius:10px;padding:10px 12px}
+  .grape-label{font-size:.9rem;color:var(--sub);font-weight:700}
+  .grape-value{font-size:1.12rem;font-weight:800;color:var(--text);
+    font-variant-numeric:tabular-nums;line-height:1.35}
+  .grape-rate{font-size:1.12rem;font-weight:800;color:var(--gold);
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  .grape-short{grid-column:1/-1;font-size:.8rem;color:var(--warn);font-weight:700}
+  .grape-note.warn-note .grape-row{border:1px solid #57450f}
+  .grape-note.warn-note .grape-value{color:#ffd76a}
+  @media (max-width:380px){
+    .grape-row{grid-template-columns:4.9rem 1fr auto;padding:9px 10px}
+    .grape-value,.grape-rate{font-size:1.02rem}
+  }
+  /* histEntries */
+  .hist-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .hist-head h2{font-size:1.05rem;margin:0}
+  .btn-small{background:transparent;color:var(--sub);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:.85rem;font-weight:700;min-height:40px}
+  .btn-small.danger{color:var(--bad);border-color:#5c2323}
+  #histEmpty{color:var(--sub);font-size:.9rem;margin:10px 0 2px}
+  .hist-item{display:grid;grid-template-columns:2.6rem 1fr;gap:10px;align-items:center;
+    background:var(--panel2);border:1px solid var(--line);border-radius:14px;
+    padding:12px 14px;margin-top:8px;width:100%;min-height:82px;text-align:left;color:var(--text)}
+  .rank{font-size:1.25rem;font-weight:800;color:var(--sub);text-align:center;line-height:1.3}
+  .rank small{font-size:.8rem;font-weight:700}
+  .rank.top{color:var(--gold)}
+  .hist-main{min-width:0;display:block}
+  .hist-title{display:block;font-weight:800;font-size:1.25rem;line-height:1.3;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hist-title .machine{font-weight:700;color:var(--sub);font-size:.9rem;margin-left:8px}
+  .hist-title .hist-mark{color:var(--warn);font-size:.95rem;margin-left:6px}
+  .hist-possibility{display:block;margin-top:2px;font-size:1rem;font-weight:800;
+    line-height:1.3;white-space:nowrap}
+  .hist-possibility .p{font-size:1.45rem;font-weight:800;color:var(--good);
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  .hist-legend{white-space:nowrap;font-size:.82rem}
+  .hist-del{grid-column:3;background:transparent;border:none;color:var(--sub);font-size:1.1rem;min-height:36px;min-width:44px;padding:2px}
+  .hist-wrap{display:grid;grid-template-columns:1fr auto;gap:0;align-items:stretch}
+  table{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:6px;font-variant-numeric:tabular-nums}
+  th,td{border:1px solid var(--line);padding:5px 4px;text-align:center}
+  th{background:var(--panel2);color:var(--sub)}
+  .fold-panel{padding-top:2px;padding-bottom:2px}
+  .fold-panel details{border-top:none;margin-top:0}
+  .fold-panel summary{font-size:.95rem;color:var(--text)}
+  ul{margin:6px 0;padding-left:1.2em}
+  li{margin:4px 0}
+  .small{font-size:.88rem;color:var(--sub)}
+  @media (max-width:380px){
+    .hist-item{grid-template-columns:2.3rem 1fr;padding:11px 12px}
+    .hist-title{font-size:1.18rem}
+    .hist-possibility{font-size:.95rem}
+    .hist-possibility .p{font-size:1.35rem}
+    .facts{grid-template-columns:repeat(2,1fr)}
+    .row-machine{grid-template-columns:1.45fr .8fr}
+    .slider-row{grid-template-columns:3.9rem 1fr 4.3rem}
+    .bar-row{grid-template-columns:3.4rem 1fr 4.4rem;gap:8px;font-size:1rem}
+    .bar-track{height:27px}
+  }
+
+  /* help: 画面右上の右端にくっついた小さい?タブ + modal。
+     ヘルプを開いた時の右上の×と中心の高さ（上から40px）をそろえ、
+     開く場所と閉じる場所が同じあたりになるようにする。
+     普段は目立たずコンパクトに、タップで今まで通りヘルプが開く */
+  #btnHelp{position:fixed;right:0;top:12px;z-index:40;width:30px;height:56px;min-height:56px;
+    border-radius:16px 0 0 16px;border:1px solid var(--line);border-right:none;
+    background:rgba(34,36,42,.78);box-shadow:-2px 2px 8px rgba(0,0,0,.35);
+    color:var(--sub);font-size:1.05rem;font-weight:800;line-height:1;padding:0 2px 0 0}
+  #btnHelp:active{color:var(--gold);border-color:var(--gold);background:rgba(34,36,42,.95)}
+  #btnHelp:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+  #helpOverlay,#grapeHelpOverlay,#machineHelpOverlay{display:none;position:fixed;inset:0;z-index:50;background:var(--panel)}
+  #helpOverlay.open,#grapeHelpOverlay.open,#machineHelpOverlay.open{display:block}
+  .grape-example{background:var(--panel2);border:1px solid var(--line);border-radius:12px;
+    padding:14px 16px;margin:0 0 20px}
+  .grape-example p{margin:0 0 6px}
+  .grape-example p:last-child{margin-bottom:0}
+  .grape-example .ex-num{font-size:1.2rem;font-weight:800;color:var(--text);
+    font-variant-numeric:tabular-nums}
+  .grape-example .ex-num b{color:var(--gold)}
+  #btnGrapeHelpClose,#btnMachineHelpClose{background:var(--panel2);border:1px solid var(--line);color:var(--text);
+    border-radius:12px;min-width:52px;min-height:52px;padding:4px 12px;font-size:1.2rem;font-weight:700}
+  .help-dialog{background:var(--panel);width:100%;height:100dvh;
+    display:flex;flex-direction:column;overflow:hidden}
+  .help-head{display:flex;align-items:center;justify-content:space-between;gap:8px;
+    width:100%;max-width:720px;margin:0 auto;box-sizing:border-box;
+    padding:14px 18px 12px;border-bottom:1px solid var(--line)}
+  .help-head h2{font-size:1.25rem;margin:0}
+  #btnHelpClose{background:var(--panel2);border:1px solid var(--line);color:var(--text);
+    border-radius:12px;min-width:52px;min-height:52px;padding:4px 12px;font-size:1.2rem;font-weight:700}
+  .help-body{overflow-y:auto;flex:1;width:100%;max-width:720px;margin:0 auto;box-sizing:border-box;
+    padding:20px 20px 36px;font-size:1.06rem;line-height:1.75;color:#d8dbe2}
+  .help-body h3{color:var(--text);font-size:1.18rem;margin:28px 0 8px;line-height:1.4}
+  .help-body h3:first-child{margin-top:0}
+  .help-body h3.help-section{font-size:1.32rem;margin:0 0 12px}
+  .help-body h3.help-section:not(:first-child){
+    margin-top:36px;padding-top:24px;border-top:2px solid var(--line)}
+  .help-body h4{color:var(--text);font-size:1.1rem;margin:24px 0 8px;line-height:1.4}
+  .help-body p{margin:0 0 12px}
+  .help-body ul{margin:0 0 14px;padding-left:1.25em}
+  .help-body li{margin:0 0 10px}
+  .help-body li:last-child{margin-bottom:0}
+  .help-body strong{color:var(--text)}
+  .help-body table{font-size:1rem;margin-top:10px}
+  .help-body th,.help-body td{padding:9px 4px}
+  /* 参考確率の表（メイン画面に常時表示）: カード幅いっぱいに広げ、数字は中央揃え。
+     見出しは2行にして、長い機種名でも右で切れないようにする */
+  .ref-panel{padding:14px 10px 12px}
+  .tables-head{display:block;padding:0 2px}
+  .tables-head h2{font-size:.88rem;font-weight:700;color:var(--sub);margin:0;line-height:1.35}
+  #tablesMachine{display:block;max-width:100%;margin-top:2px;font-size:1.18rem;font-weight:800;
+    color:var(--gold);line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+  #tables{width:100%}
+  /* 実機のWebViewでは<table>が中身の幅に縮んで左に寄ることがあったため、
+     表要素ではなくグリッドで組む。frの列は必ずカード内側いっぱいに広がり、
+     数字は各セルの中央に並ぶ（どの画面幅でも同じバランスになる） */
+  .ref-table{display:grid;grid-template-columns:.62fr 1fr 1fr 1fr;
+    width:100%;margin-top:12px;gap:1px;background:var(--line);
+    border:1px solid var(--line);
+    font-size:clamp(.98rem,4.6vw,1.15rem);font-variant-numeric:tabular-nums}
+  .ref-cell{background:var(--panel);padding:13px 2px;text-align:center;
+    white-space:nowrap;line-height:1.35}
+  .ref-cell.head{background:var(--panel2);color:var(--sub);font-weight:700;
+    font-size:.92em;letter-spacing:.02em}
+  .ref-cell.alt{background:#1d1f24}
+  .ref-cell.set{font-weight:800;color:var(--gold);font-size:1.08em}
+  @media (max-width:380px){
+    .ref-cell{padding:12px 1px}
+  }
+  .machine-note{background:var(--panel2);border:1px solid #57450f;border-radius:12px;
+    padding:14px 16px;margin:0 0 20px}
+  .machine-note .mn-title{color:var(--gold);font-weight:800;font-size:1rem;margin:0 0 6px}
+  .machine-note p{margin:0;color:var(--text)}
+  .help-page{display:none}
+  .help-page.active{display:block}
+  /* スワイプでページ送り: 縦スクロールはブラウザに任せ（pan-y）、
+     横の動きだけをJSで受け取る。横スクロールバーは出さない */
+  #helpBody{overflow-x:hidden;touch-action:pan-y}
+  @media (prefers-reduced-motion:no-preference){
+    .help-page.active{transition:transform .18s ease,opacity .18s ease}
+  }
+  .help-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;
+    width:100%;max-width:720px;margin:0 auto;box-sizing:border-box;
+    padding:10px 18px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    border-top:1px solid var(--line);background:var(--panel)}
+  .help-nav{background:var(--panel2);color:var(--text);border:1px solid var(--line);
+    border-radius:12px;padding:4px 0;font-weight:700;min-width:64px;min-height:56px;font-size:1.6rem;line-height:1}
+  .help-center{display:flex;flex-direction:column;align-items:center;gap:2px}
+  .help-dots{display:flex;align-items:center;gap:2px}
+  .help-dot{background:transparent;border:none;padding:0;min-width:44px;min-height:44px;
+    display:flex;align-items:center;justify-content:center}
+  .help-dot i{display:block;width:11px;height:11px;border-radius:50%;
+    background:#3a3e47;border:1px solid var(--line)}
+  .help-dot.active i{background:var(--gold);border-color:var(--gold);width:13px;height:13px}
+  .help-pageno{font-size:.95rem;color:var(--sub);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+  @media (prefers-reduced-motion:reduce){.bar-fill,#grapeDetails .tri{transition:none}}
+</style>
+</head>
+<body>
+<main>
+
+  <section class="panel input-panel" aria-label="入力">
+    <div class="row-machine">
+      <div>
+        <div class="machine-label-row">
+          <label for="machine">機種</label>
+          <button type="button" class="btn-reset" id="btnReset">リセット</button>
+        </div>
+        <div class="machine-select-row">
+        <select id="machine">
+          <option value="gogo">ゴーゴージャグラー3</option>
+          <option value="my6">マイジャグラーⅥ / Ⅴ</option>
+          <option value="neoim">ネオアイム / アイムジャグラーEX</option>
+          <option value="ultra">ウルトラミラクルジャグラー</option>
+          <option value="mr">ミスタージャグラー</option>
+          <option value="girls">ジャグラーガールズSS</option>
+          <option value="happy">ハッピージャグラーVⅢ</option>
+          <option value="funky">ファンキージャグラー2</option>
+        </select>
+        <button type="button" id="btnMachineHelp" aria-label="選んでいる機種の遊び方を開く" aria-haspopup="dialog">?</button>
+        </div>
+      </div>
+      <div class="tai">
+        <label for="tai">台番号</label>
+        <input type="text" id="tai" inputmode="numeric" placeholder="例 123" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="slider-row">
+      <label for="games">総回転数</label>
+      <input type="range" id="gamesRange" min="0" max="10000" step="10" value="0" aria-label="総回転数スライダー">
+      <input type="number" id="games" inputmode="numeric" min="0" placeholder="0">
+    </div>
+    <div class="slider-row">
+      <label for="big">BIG</label>
+      <input type="range" id="bigRange" min="0" max="60" step="1" value="0" aria-label="BIGスライダー">
+      <input type="number" id="big" inputmode="numeric" min="0" placeholder="0">
+    </div>
+    <div class="slider-row">
+      <label for="reg">REG</label>
+      <input type="range" id="regRange" min="0" max="60" step="1" value="0" aria-label="REGスライダー">
+      <input type="number" id="reg" inputmode="numeric" min="0" placeholder="0">
+    </div>
+
+    <details id="grapeDetails">
+      <summary><span class="tri" aria-hidden="true">▶</span><span>ブドウ・差枚（任意）</span><button type="button" id="btnGrapeHelp" aria-label="ブドウ・差枚の入れ方を開く" aria-haspopup="dialog">?</button><span class="sum-hint hint-open">タップで開く</span><span class="sum-hint hint-close">タップで閉じる</span></summary>
+      <div class="inner">
+        <div class="slider-row grape-slider">
+          <label for="grapeGames">区間の回転数</label>
+          <input type="range" id="grapeGamesRange" min="0" max="2000" step="10" value="0" aria-label="区間の回転数スライダー">
+          <input type="number" id="grapeGames" inputmode="numeric" min="0" placeholder="例300回転">
+        </div>
+        <div class="slider-row grape-slider">
+          <label for="grape">ブドウ回数</label>
+          <input type="range" id="grapeRange" min="0" max="400" step="1" value="0" aria-label="ブドウ回数スライダー">
+          <input type="number" id="grape" inputmode="numeric" min="0" placeholder="例52回">
+        </div>
+        <div class="row2" style="margin-top:8px">
+          <div>
+            <label for="diff">差枚数</label>
+            <input type="number" id="diff" inputmode="numeric" placeholder="例 +500 / -300">
+          </div>
+          <div>
+            <label for="style">チェリーを狙っていた？</label>
+            <select id="style">
+              <option value="normal">狙っていなかった</option>
+              <option value="cherry">狙っていた</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <div class="actions">
+      <button type="button" class="btn-primary" id="btnJudge">判別する</button>
+      <button type="button" class="btn-secondary" id="btnAdd">履歴に入れる</button>
+    </div>
+    <div id="msg" role="status"></div>
+  </section>
+
+  <section class="panel" id="result" aria-label="判別結果">
+    <div class="bars-head">
+      <h2>設定ごとの可能性</h2>
+      <span class="meta" id="resultMeta"></span>
+    </div>
+    <div class="judge" id="judge"></div>
+    <div class="bars" id="bars"></div>
+    <div class="substats">
+      <span class="high">設定5・6の可能性 <b id="highPct">—</b></span>
+      <span>設定4以上 <b id="fourPct">—</b></span>
+      <span>期待設定 <b id="expSetting">—</b></span>
+    </div>
+    <div class="facts">
+      <div><div class="k">合算</div><div class="v" id="factGassan">—</div></div>
+      <div><div class="k">BIG確率</div><div class="v" id="factBig">—</div></div>
+      <div><div class="k">REG確率</div><div class="v" id="factReg">—</div></div>
+      <div><div class="k">BIG : REG</div><div class="v" id="factRatio">—</div></div>
+    </div>
+    <div class="grape-note" id="grapeNote"></div>
+  </section>
+
+  <section class="panel ref-panel" aria-label="この機種の参考確率">
+    <div class="tables-head">
+      <h2>参考確率</h2>
+      <span id="tablesMachine"></span>
+    </div>
+    <div id="tables"></div>
+  </section>
+
+  <section class="panel" aria-label="履歴ランキング">
+    <div class="hist-head">
+      <h2>履歴ランキング <span id="histCount" class="small"></span></h2>
+      <button type="button" class="btn-small" id="btnClearHist" style="display:none">全消去</button>
+    </div>
+    <p class="note hist-legend">1,000回転以上が上、未満（△）は下・タップで入力欄へ</p>
+    <p id="histEmpty">まだ台が入っていません。台番号と数字を入れて「履歴に入れる」を押すと、ここに並びます。</p>
+    <div id="histList"></div>
+  </section>
+
+</main>
+
+<button type="button" id="btnHelp" aria-label="使い方・計算の仕方を開く" aria-haspopup="dialog">?</button>
+
+<div id="grapeHelpOverlay">
+  <div class="help-dialog" role="dialog" aria-modal="true" aria-labelledby="grapeHelpTitle">
+    <div class="help-head">
+      <h2 id="grapeHelpTitle">ブドウ・差枚の入れ方</h2>
+      <button type="button" id="btnGrapeHelpClose" aria-label="閉じる">✕</button>
+    </div>
+    <div class="help-body">
+      <h3>数えたブドウは、回した回転数とセットで</h3>
+      <div class="grape-example">
+        <p>例：自分が300回転回して、ブドウが52回出たら</p>
+        <p class="ex-num">区間の回転数 <b>300</b>　ブドウ回数 <b>52</b></p>
+        <p>上の総回転数は、台の今日の合計のままです。</p>
+      </div>
+      <ul>
+        <li>ブドウ回数だけ、区間の回転数だけでは、割合が分からないので計算に入りません</li>
+        <li><strong>300回転以上</strong>数えると、少し当てになります。長く数えるほど当てになります</li>
+        <li>区間が短い時は、偶然の偏りが大きいので、効きを小さくしています</li>
+      </ul>
+      <h3>差枚</h3>
+      <ul>
+        <li>店のスランプグラフの現在値（今日のプラス／マイナス枚数）を入れます</li>
+        <li>回転数が多い台ほど安定します</li>
+        <li>ただし差枚にはボーナスの引きも入っていて、それはBIG・REGの回数としてもう計算に入っています。同じことを二重に数えないため、<strong>差枚の効きは弱め</strong>にしています</li>
+        <li>数えたブドウと差枚は、両方入れたら両方使います。区間が短い時は差枚の方が効き、区間が長くなるほど数えたブドウの方が効きます</li>
+      </ul>
+      <h3>「チェリーを狙っていた？」の選び方</h3>
+      <ul>
+        <li>差枚を入れる時に選びます。チェリーで出た枚数の分を、差枚から差し引くために使います</li>
+        <li>左リールでBARを枠の上〜上段に狙って打っていたら「<strong>狙っていた</strong>」</li>
+        <li>狙わずに打っていたら「<strong>狙っていなかった</strong>」。前の人の打ち方が分からない時も、そのままで大丈夫です</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div id="machineHelpOverlay">
+  <div class="help-dialog" role="dialog" aria-modal="true" aria-labelledby="machineHelpTitle">
+    <div class="help-head">
+      <h2 id="machineHelpTitle">遊び方</h2>
+      <button type="button" id="btnMachineHelpClose" aria-label="閉じる">✕</button>
+    </div>
+    <div class="help-body" id="machineHelpBody"></div>
+  </div>
+</div>
+
+<div id="helpOverlay">
+  <div class="help-dialog" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="help-head">
+      <h2 id="helpTitle">使い方</h2>
+      <button type="button" id="btnHelpClose" aria-label="閉じる">✕</button>
+    </div>
+    <div class="help-body" id="helpBody">
+      <div class="help-page active" data-title="使い方">
+        <h3 class="help-section">入力の仕方</h3>
+        <ul>
+          <li>機種・台番号を選び、<strong>総回転数・BIG・REG</strong>を入れて「判別する」</li>
+          <li>台を比べる時は「履歴に入れる」でランキングに並びます</li>
+          <li>同じ機種・同じ台番号は、新しい数字で上書きします</li>
+          <li><strong>1,000回転未満</strong>は「まだ判断できません」。数字は参考表示です</li>
+        </ul>
+        <h4>ブドウは、自分が回した回転数とセットで</h4>
+        <ul>
+          <li>数えたブドウは、<strong>自分が数えていた間の回転数（区間の回転数）</strong>とセットで計算します</li>
+          <li>例：自分が300回転回して、ブドウが52回出たら、「区間の回転数」に300、「ブドウ回数」に52と入れてください（上の総回転数は、台の今日の合計のままです）</li>
+          <li>ブドウ回数だけでは割合が分からないため、計算に入れません</li>
+          <li><strong>数えた回転数が少ないと偏ります。</strong>ブドウが3回続けて出ることもあるので、10回転で3回出ても高設定とは言えません。30回転や100回転だけでは当てになりません</li>
+          <li>目安は、<strong>自分で300回転以上回して数える</strong>と少し当てになります。長く数えるほど当てになります</li>
+          <li>そのため、区間が短い時は数えたブドウの効きを小さくし、区間が長いほど普通に効かせています</li>
+        </ul>
+        <h4>差枚について</h4>
+        <ul>
+          <li>座る前はブドウを数えられないので、差枚が手がかりになります。店の「差枚」はスランプグラフの現在値（今日のプラス／マイナス枚数）です</li>
+          <li>差枚は、<strong>回転数が多い台ほど安定します</strong>。5,000回転回した台の差枚は、座って自分で100回転回して数えたブドウより当てになることがあります</li>
+          <li>ただし差枚にはボーナスの引きも入っていて、それはBIG・REGの回数としてもう計算に入っています。同じことを二重に数えないため、<strong>差枚の効きには上限を付けて弱めにしています</strong></li>
+          <li><strong>数えたブドウと差枚は、両方入れたら両方使います。</strong>数えた区間が短い時は差枚の方が効き、区間が長くなるほど数えたブドウの方が効きます</li>
+          <li>差枚からブドウの回数を計算する時、チェリーを狙って打っていたかどうかで出てくる枚数が変わります。そのため入力欄に「チェリーを狙っていた？」という選択欄があります。差枚を入れる時は、狙っていたかどうかを選んでください</li>
+        </ul>
+      </div>
+      <div class="help-page" data-title="計算の仕方">
+        <p>ここから先は、入力する数字の話ではありません。入力した数字から設定ごとの可能性を出す時に、計算の中で使っている確率です。</p>
+        <h4>前提と確率の出典</h4>
+        <ul>
+          <li><strong>低設定が多い店</strong>を前提にした目安です</li>
+          <li>BIG・REG確率：<strong>メーカー公表値</strong></li>
+          <li>ブドウ確率：メーカーが公表していないため、解析サイトで調べられた値</li>
+          <li>実際の設定を保証するものではありません</li>
+        </ul>
+      </div>
+    </div>
+    <div class="help-foot">
+      <button type="button" class="help-nav" id="btnHelpPrev" aria-label="前のページ">←</button>
+      <div class="help-center">
+        <div class="help-dots" role="tablist" aria-label="ヘルプのページ選択">
+          <button type="button" class="help-dot active" data-help-dot="0" aria-label="1ページ目（使い方）へ" aria-current="page"><i></i></button>
+          <button type="button" class="help-dot" data-help-dot="1" aria-label="2ページ目（計算の仕方）へ"><i></i></button>
+        </div>
+        <span class="help-pageno" id="helpPageNo">1 / 2</span>
+      </div>
+      <button type="button" class="help-nav" id="btnHelpNext" aria-label="次のページ">→</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+var DATA = {
+  gogo:  { name:"ゴーゴージャグラー3", short:"ゴーゴー3",
+    big:[259.0,258.0,257.0,254.0,247.3,234.9],
+    reg:[354.2,332.7,306.2,268.6,247.3,234.9],
+    grape:[6.25,6.20,6.15,6.07,6.00,5.92], bigPayout:240, regPayout:96 },
+  my6:   { name:"マイジャグラーⅥ/Ⅴ", short:"マイⅥ/Ⅴ",
+    big:[273.1,270.8,266.4,254.0,240.1,229.1],
+    reg:[409.6,385.5,336.1,290.0,268.6,229.1],
+    grape:[5.90,5.85,5.80,5.78,5.76,5.66], bigPayout:240, regPayout:96 },
+  neoim: { name:"ネオアイム / アイムEX", short:"ネオアイム",
+    big:[273.1,269.7,269.7,259.0,259.0,255.0],
+    reg:[439.8,399.6,331.0,315.1,255.0,255.0],
+    grape:[6.02,6.02,6.02,6.02,6.02,5.80], bigPayout:252, regPayout:96 },
+  ultra: { name:"ウルトラミラクルジャグラー", short:"ウルトラ",
+    big:[267.5,261.1,256.0,242.7,233.2,216.3],
+    reg:[425.6,402.1,350.5,322.8,297.9,277.7],
+    grape:[5.93,5.93,5.93,5.93,5.87,5.81], bigPayout:240, regPayout:96 },
+  mr:    { name:"ミスタージャグラー", short:"ミスター",
+    big:[268.6,267.5,260.1,249.2,240.9,237.4],
+    reg:[374.5,354.2,331.0,291.3,257.0,237.4],
+    grape:[6.29,6.22,6.15,6.09,6.02,5.96], bigPayout:240, regPayout:96 },
+  girls: { name:"ジャグラーガールズSS", short:"ガールズSS",
+    big:[273.1,270.8,260.1,250.1,243.6,226.0],
+    reg:[381.0,350.5,316.6,281.3,270.8,252.1],
+    grape:[5.98,5.98,5.98,5.98,5.88,5.83], bigPayout:240, regPayout:96 },
+  happy: { name:"ハッピージャグラーVⅢ", short:"ハッピーVⅢ",
+    big:[273.1,270.8,263.2,254.0,239.2,226.0],
+    reg:[397.2,362.1,332.7,300.6,273.1,256.0],
+    grape:[6.04,6.01,5.98,5.84,5.81,5.79], bigPayout:240, regPayout:96 },
+  funky: { name:"ファンキージャグラー2", short:"ファンキー2",
+    big:[266.4,259.0,256.0,249.2,240.1,219.9],
+    reg:[439.8,407.1,366.1,322.8,299.3,262.1],
+    grape:[5.94,5.92,5.88,5.83,5.76,5.67], bigPayout:240, regPayout:96 }
+};
+
+/* お客さんは店の設定配分を知らないので聞かない。低設定が大半という
+   現実寄りの配分を内部で固定して計算する（画面には出さない）。 */
+var FIXED_PRIOR = [35,28,18,10,5,4];
+
+var histEntries = [];   // {id, machine, tai, games, big, reg, grapeGames, grape, diff, style}
+var nextId = 1;
+var lastEntry = null; // 直近に判別した入力
+
+var HIST_KEY = "juggler-hanbetsu-history-v1";
+function saveHist(){
+  try { localStorage.setItem(HIST_KEY, JSON.stringify(histEntries)); } catch (e) {}
+}
+function loadHist(){
+  try {
+    var raw = localStorage.getItem(HIST_KEY);
+    if (!raw) return;
+    var arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) return;
+    histEntries = arr.filter(function(e){
+      return e && DATA[e.machine] && typeof e.tai === "string" &&
+        e.games > 0 && e.big >= 0 && e.reg >= 0;
+    });
+    histEntries.forEach(function(e){
+      if (typeof e.id !== "number") e.id = nextId;
+      if (e.id >= nextId) nextId = e.id + 1;
+      if (e.grapeGames === undefined) e.grapeGames = null;
+      if (e.grape === undefined) e.grape = null;
+      if (e.diff === undefined) e.diff = null;
+      if (!e.style) e.style = "normal";
+    });
+  } catch (e) {}
+}
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function fmtPct(p){ return (p < 0.05 && p > 0) ? "0.1%未満" : p.toFixed(1) + "%"; }
+
+/* 区間付きで数えたブドウだけが計算に入る（ブドウ回数だけでは割合が分からない）。 */
+function hasCountedGrape(e){
+  return e.grape !== null && e.grape !== undefined &&
+         e.grapeGames !== null && e.grapeGames !== undefined && e.grapeGames > 0;
+}
+
+/* 数えたブドウの効き。区間が短いほど偏る（ブドウが3回続けて出ることもある）ため、
+   短い区間では効きを小さくし、長く数えるほど普通に効かせる。
+   区間100回転で約1/3、300回転で約6割、1,000回転で約8割の効きになる。 */
+function countedGrapeWeight(grapeGames){
+  return grapeGames / (grapeGames + 200);
+}
+
+/* 差枚の効き。回転数が多い台ほど安定するが、差枚にはボーナスの引きも入っていて、
+   それはBIG・REGの回数としてもう計算に入っている。同じことを二重に数えないよう、
+   差枚が効く分には上限を付ける（回転数が増えても、数えたブドウ約250回転分を
+   超えては効かない）。総回転数1,000で約100回転分、5,000で約190回転分の効き。 */
+function diffEffectiveGames(games){
+  return 250 * games / (games + 1500);
+}
+
+/* 設定ごとの可能性（%）。BIG/REGは多項分布、数えたブドウは数えた区間の
+   回転数に対する二項分布、低設定が多い前提を事前確率として掛ける。
+   数えたブドウと差枚は、両方入っていれば両方使う。区間が短い時は差枚の方が
+   効き、区間が長くなるほど数えたブドウの方が効く。 */
+function calcProbs(entry){
+  var m = DATA[entry.machine];
+  var prior = FIXED_PRIOR;
+  var n = entry.games, b = entry.big, r = entry.reg;
+  var est = (entry.diff !== null && entry.diff !== undefined)
+    ? estimateGrape(entry) : null;
+  var logs = [];
+  for (var s = 0; s < 6; s++){
+    var pB = 1 / m.big[s], pR = 1 / m.reg[s];
+    var logL = Math.log(prior[s] / 100)
+      + b * Math.log(pB) + r * Math.log(pR)
+      + Math.max(0, n - b - r) * Math.log(1 - pB - pR);
+    if (hasCountedGrape(entry)){
+      /* 座ってから数えた区間だけ。区間が短いほど効きを小さくする */
+      var pG = 1 / m.grape[s];
+      logL += countedGrapeWeight(entry.grapeGames) *
+        (entry.grape * Math.log(pG)
+        + Math.max(0, entry.grapeGames - entry.grape) * Math.log(1 - pG));
+    }
+    if (est !== null){
+      /* 差枚から計算したブドウの割合を、上限付きの効きで入れる。
+         数えたブドウがある時も、こちらも合わせて使う。 */
+      var pE = 1 / m.grape[s];
+      var estRate = Math.min(1, est / n);
+      var eff = diffEffectiveGames(n);
+      logL += eff * (estRate * Math.log(pE)
+            + (1 - estRate) * Math.log(1 - pE));
+    }
+    logs.push(logL);
+  }
+  var mx = Math.max.apply(null, logs);
+  var ws = logs.map(function(l){ return Math.exp(l - mx); });
+  var sum = ws.reduce(function(a,c){ return a + c; }, 0);
+  return ws.map(function(w){ return w / sum * 100; });
+}
+
+function estimateGrape(entry){
+  if (entry.diff === null || entry.diff === undefined || entry.games <= 0) return null;
+  var m = DATA[entry.machine];
+  var medalsOut = entry.games * 3 + entry.diff;
+  var bonusMedals = entry.big * m.bigPayout + entry.reg * m.regPayout;
+  var replayExp = entry.games / 7.3 * 3;
+  var otherExp = entry.style === "cherry" ? entry.games / 35 * 2 : entry.games / 50 * 2;
+  var remaining = medalsOut - bonusMedals - replayExp - otherExp;
+  return Math.max(0, Math.round(remaining / 8));
+}
+
+function readInputs(){
+  var games = parseFloat($("games").value);
+  var big = parseFloat($("big").value);
+  var reg = parseFloat($("reg").value);
+  var grapeGamesStr = $("grapeGames").value.trim();
+  var grapeStr = $("grape").value.trim();
+  var diffStr = $("diff").value.trim();
+  return {
+    machine: $("machine").value,
+    tai: $("tai").value.trim(),
+    games: isNaN(games) ? null : games,
+    big: isNaN(big) ? 0 : big,
+    reg: isNaN(reg) ? 0 : reg,
+    grapeGames: grapeGamesStr === "" ? null : parseFloat(grapeGamesStr),
+    grape: grapeStr === "" ? null : parseFloat(grapeStr),
+    diff: diffStr === "" ? null : parseFloat(diffStr),
+    style: $("style").value
+  };
+}
+
+function validate(e){
+  if (e.games === null || e.games <= 0) return "総回転数を入れてください。";
+  if (e.big < 0 || e.reg < 0) return "BIG・REGは0以上で入れてください。";
+  if (e.big + e.reg > e.games) return "BIG＋REGが総回転数を超えています。数字を確認してください。";
+  if (e.grapeGames !== null && (isNaN(e.grapeGames) || e.grapeGames <= 0))
+    return "数えた区間の回転数は1以上で入れてください。";
+  if (e.grapeGames !== null && e.grapeGames > e.games)
+    return "数えた区間の回転数が総回転数を超えています。総回転数は台の今日の合計、区間の回転数は座ってから自分が回した回数だけです。";
+  if (e.grape !== null && (isNaN(e.grape) || e.grape < 0))
+    return "ブドウ回数は0以上で入れてください。";
+  if (hasCountedGrape(e) && e.grape > e.grapeGames)
+    return "ブドウ回数が、数えた区間の回転数を超えています。";
+  if (e.grape !== null && e.grape > e.games)
+    return "ブドウ回数が総回転数を超えています。数字を確認してください。";
+  if (e.diff !== null && isNaN(e.diff)) return "差枚数の数字を確認してください。";
+  return null;
+}
+
+function showMsg(text, isErr){
+  var el = $("msg");
+  el.textContent = text;
+  el.className = isErr ? "err" : "";
+  el.style.display = "block";
+}
+function hideMsg(){ $("msg").style.display = "none"; }
+
+function renderResult(entry){
+  var probs = calcProbs(entry);
+  var high = probs[4] + probs[5];
+  var four = probs[3] + high;
+  var exp = 0;
+  for (var i = 0; i < 6; i++) exp += (i + 1) * probs[i] / 100;
+
+  $("highPct").textContent = fmtPct(high);
+  $("fourPct").textContent = fmtPct(four);
+  $("expSetting").textContent = "約" + exp.toFixed(2);
+  $("resultMeta").textContent =
+    DATA[entry.machine].short + (entry.tai ? " " + entry.tai + "番" : "") +
+    "・" + entry.games.toLocaleString() + "回転";
+
+  var total = entry.big + entry.reg;
+  $("factGassan").textContent = total > 0 ? "1/" + (entry.games / total).toFixed(1) : "—";
+  $("factBig").textContent = entry.big > 0 ? "1/" + (entry.games / entry.big).toFixed(1) : "—";
+  $("factReg").textContent = entry.reg > 0 ? "1/" + (entry.games / entry.reg).toFixed(1) : "—";
+  $("factRatio").textContent = entry.big + " : " + entry.reg;
+
+  /* 棒グラフの上の一言判定: 結論と理由1行だけ */
+  var judge = $("judge");
+  var ratio = entry.reg > 0 ? entry.big / entry.reg : null;
+  var bigHeavy = (ratio !== null && ratio > 1.6) ||
+                 (entry.reg === 0 && entry.big >= 3);
+  if (entry.games < 1000){
+    judge.className = "judge cant";
+    judge.innerHTML = "<strong>まだ判断できません</strong><br>" +
+      "1,000回転未満は偶然の偏りが大きいため、下の数字は参考だけです。";
+  } else if (high >= 50){
+    judge.className = "judge goodj";
+    judge.innerHTML = "<strong>高設定の可能性が高い</strong><br>" +
+      "設定5・6の可能性が半分を超えています。";
+  } else if (bigHeavy && high < 30){
+    judge.className = "judge warnj";
+    judge.innerHTML = "<strong>低設定で上振れしている可能性</strong><br>" +
+      "REGが薄く、BIGだけ出ている形です（BIG " + entry.big + " : REG " + entry.reg + "）。";
+  } else if (high >= 30){
+    judge.className = "judge warnj";
+    judge.innerHTML = "<strong>候補寄りの様子見</strong><br>" +
+      (bigHeavy
+        ? "高設定の可能性はありますが、BIGに偏っています。"
+        : "高設定の可能性はありますが、決め手は弱めです。");
+  } else if (high >= 15){
+    judge.className = "judge warnj";
+    judge.innerHTML = "<strong>様子見</strong><br>" +
+      "明確な高設定サインは弱めです。";
+  } else {
+    judge.className = "judge";
+    judge.innerHTML = "<strong>避ける方向</strong><br>" +
+      "高設定の可能性が小さいです。";
+  }
+
+  var maxP = Math.max.apply(null, probs);
+  var html = "";
+  for (var s = 0; s < 6; s++){
+    var w = maxP > 0 ? Math.max(1.5, probs[s] / maxP * 100) : 0;
+    var cls = s >= 4 ? "bar-fill hi" : (s === 3 ? "bar-fill mid" : "bar-fill");
+    html += '<div class="bar-row"><span class="bar-label">設定' + (s + 1) + '</span>' +
+      '<div class="bar-track"><div class="' + cls + '" style="width:' + w + '%"></div></div>' +
+      '<span class="bar-pct' + (s >= 4 ? " hi" : "") + '">' + fmtPct(probs[s]) + '</span></div>';
+  }
+  $("bars").innerHTML = html;
+
+  /* 結果は見出しと数字だけの短い行にする（説明はブドウ横の?へ） */
+  function grapeRow(label, value, rate, shortNote){
+    return '<div class="grape-row"><span class="grape-label">' + label + '</span>' +
+      '<span class="grape-value">' + value + '</span>' +
+      '<span class="grape-rate">' + rate + '</span>' +
+      (shortNote ? '<span class="grape-short">' + shortNote + '</span>' : '') +
+      '</div>';
+  }
+  var notes = [];
+  var grapeIncomplete = false;
+  if (hasCountedGrape(entry)){
+    notes.push(grapeRow("数えたブドウ",
+      entry.grape + "回 / " + entry.grapeGames.toLocaleString() + "回転",
+      entry.grape > 0 ? "1/" + (entry.grapeGames / entry.grape).toFixed(2) : "—",
+      entry.grapeGames < 300 ? "区間が短め・効き小さめ" : ""));
+  } else if (entry.grape !== null && entry.grape !== undefined){
+    grapeIncomplete = true;
+    notes.push(grapeRow("ブドウ", entry.grape + "回", "計算外",
+      "区間の回転数も入れてください"));
+  } else if (entry.grapeGames !== null && entry.grapeGames !== undefined){
+    grapeIncomplete = true;
+    notes.push(grapeRow("区間", entry.grapeGames.toLocaleString() + "回転", "計算外",
+      "ブドウ回数も入れてください"));
+  }
+  var est = estimateGrape(entry);
+  if (est !== null){
+    notes.push(grapeRow("差枚から",
+      "約" + est.toLocaleString() + "回 / " + entry.games.toLocaleString() + "回転",
+      est > 0 ? "1/" + (entry.games / est).toFixed(2) : "—", ""));
+  }
+  if (!notes.length) notes.push(grapeRow("ブドウ", "未使用", "", ""));
+  $("grapeNote").innerHTML = notes.join("");
+  $("grapeNote").className = grapeIncomplete ? "grape-note warn-note" : "grape-note";
+
+  $("result").style.display = "block";
+  return { probs: probs, high: high };
+}
+
+function renderHistory(){
+  var scored = histEntries.map(function(e){
+    var probs = calcProbs(e);
+    var exp = 0;
+    for (var i = 0; i < 6; i++) exp += (i + 1) * probs[i] / 100;
+    return { e: e, high: probs[4] + probs[5], exp: exp };
+  }).sort(function(a, b){
+    /* 1,000回転以上の台を上に、未満の台は下に回す。
+       それぞれの中では高設定の可能性が高い順（表示の%は変えない）。 */
+    var aUnder = a.e.games < 1000 ? 1 : 0;
+    var bUnder = b.e.games < 1000 ? 1 : 0;
+    return aUnder - bUnder || b.high - a.high || b.exp - a.exp;
+  });
+
+  $("histCount").textContent = histEntries.length ? "（" + histEntries.length + "台）" : "";
+  $("histEmpty").style.display = histEntries.length ? "none" : "block";
+  $("btnClearHist").style.display = histEntries.length ? "block" : "none";
+
+  var html = "";
+  scored.forEach(function(item, idx){
+    var e = item.e;
+    /* 見出しだけ: 順位・台番号・機種・高設定% の固定2行。
+       回転数などの細かい数字はタップして入力欄で見る。
+       1,000回転未満は長い文ではなく△1つ（意味は見出し下の1行）。 */
+    var under = e.games < 1000;
+    html += '<div class="hist-wrap">' +
+      '<button type="button" class="hist-item" data-load="' + e.id + '" aria-label="' +
+        esc(e.tai) + '番台 ' + esc(DATA[e.machine].short) +
+        ' 高設定 ' + fmtPct(item.high) +
+        (under ? '、1,000回転未満でまだ判断できません' : '') +
+        '。入力欄に戻す">' +
+        '<span class="rank' + (idx === 0 ? " top" : "") + '">' + (idx + 1) +
+          '<small>位</small></span>' +
+        '<span class="hist-main">' +
+          '<span class="hist-title">' + esc(e.tai) + '番台' +
+            '<span class="machine">' + esc(DATA[e.machine].short) + '</span>' +
+            (under ? '<span class="hist-mark" aria-hidden="true">△</span>' : '') +
+            '</span>' +
+          '<span class="hist-possibility">高設定 ' +
+            '<span class="p">' + fmtPct(item.high) + '</span></span>' +
+        '</span>' +
+      '</button>' +
+      '<button type="button" class="hist-del" data-del="' + e.id +
+        '" aria-label="' + esc(e.tai) + '番を履歴から消す">✕</button>' +
+    '</div>';
+  });
+  $("histList").innerHTML = html;
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-load]"), function(btn){
+    btn.addEventListener("click", function(){ loadEntry(Number(btn.getAttribute("data-load"))); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-del]"), function(btn){
+    btn.addEventListener("click", function(){
+      var id = Number(btn.getAttribute("data-del"));
+      histEntries = histEntries.filter(function(e){ return e.id !== id; });
+      renderHistory();
+    });
+  });
+  saveHist();
+  return scored;
+}
+
+function loadEntry(id){
+  var e = null;
+  histEntries.forEach(function(x){ if (x.id === id) e = x; });
+  if (!e) return;
+  $("machine").value = e.machine;
+  $("tai").value = e.tai;
+  $("games").value = e.games;
+  $("big").value = e.big;
+  $("reg").value = e.reg;
+  $("grapeGames").value = (e.grapeGames === null || e.grapeGames === undefined) ? "" : e.grapeGames;
+  $("grape").value = e.grape === null ? "" : e.grape;
+  if (e.grapeGames !== null && e.grapeGames !== undefined ||
+      e.grape !== null || e.diff !== null) $("grapeDetails").open = true;
+  $("diff").value = e.diff === null ? "" : e.diff;
+  $("style").value = e.style;
+  syncAllSliders();
+  updateTables();
+  lastEntry = e;
+  renderResult(e);
+  hideMsg();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function updateTables(){
+  var m = DATA[$("machine").value];
+  var html = '<div class="ref-table" role="table" aria-label="' + esc(m.name) + 'の参考確率">' +
+    '<div class="ref-cell head" role="columnheader">設定</div>' +
+    '<div class="ref-cell head" role="columnheader">BIG</div>' +
+    '<div class="ref-cell head" role="columnheader">REG</div>' +
+    '<div class="ref-cell head" role="columnheader">ブドウ</div>';
+  for (var i = 0; i < 6; i++){
+    var alt = i % 2 === 1 ? " alt" : "";
+    html += '<div class="ref-cell set' + alt + '" role="cell">' + (i + 1) + "</div>" +
+      '<div class="ref-cell' + alt + '" role="cell">1/' + m.big[i].toFixed(1) + "</div>" +
+      '<div class="ref-cell' + alt + '" role="cell">1/' + m.reg[i].toFixed(1) + "</div>" +
+      '<div class="ref-cell' + alt + '" role="cell">1/' + m.grape[i].toFixed(2) + "</div>";
+  }
+  $("tables").innerHTML = html + "</div>";
+  $("tablesMachine").textContent = m.name;
+  if (typeof renderMachineHelp === "function") renderMachineHelp();
+}
+
+/* 入力と判別結果を最初の状態に戻す（履歴は消さない） */
+$("btnReset").addEventListener("click", function(){
+  $("machine").selectedIndex = 0;
+  $("tai").value = ""; $("games").value = ""; $("big").value = ""; $("reg").value = "";
+  $("grapeGames").value = ""; $("grape").value = ""; $("diff").value = "";
+  $("style").value = "normal";
+  $("grapeDetails").open = false;
+  syncAllSliders();
+  updateTables();
+  lastEntry = null;
+  $("result").style.display = "none";
+  hideMsg();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+$("btnJudge").addEventListener("click", function(){
+  var e = readInputs();
+  var err = validate(e);
+  if (err){ showMsg(err, true); return; }
+  hideMsg();
+  lastEntry = e;
+  renderResult(e);
+  $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+$("btnAdd").addEventListener("click", function(){
+  var e = readInputs();
+  if (!e.tai){ showMsg("履歴に入れるには台番号を入れてください。", true); $("tai").focus(); return; }
+  var err = validate(e);
+  if (err){ showMsg(err, true); return; }
+
+  var existing = null;
+  histEntries.forEach(function(x){
+    if (x.machine === e.machine && x.tai === e.tai) existing = x;
+  });
+  if (existing){
+    e.id = existing.id;
+    histEntries = histEntries.map(function(x){ return x.id === e.id ? e : x; });
+  } else {
+    e.id = nextId++;
+    histEntries.push(e);
+  }
+  lastEntry = e;
+  renderResult(e);
+  var scored = renderHistory();
+  var rank = 0;
+  scored.forEach(function(item, idx){ if (item.e.id === e.id) rank = idx + 1; });
+  var grapeWarn = "";
+  if (e.grape !== null && !hasCountedGrape(e))
+    grapeWarn = "ブドウは区間の回転数（自分が回した回数）がないため計算に入れていません。";
+  else if (e.grape === null && e.grapeGames !== null)
+    grapeWarn = "区間の回転数だけではブドウを計算に入れていません。ブドウ回数も入れてください。";
+  showMsg(e.tai + "番を履歴に" + (existing ? "上書き" : "入れ") + "ました（" +
+    histEntries.length + "台中 " + rank + "位）。" + grapeWarn + "次の台をどうぞ。", false);
+
+  /* 次の台をすぐ入れられるよう数字だけ空にする（機種はそのまま） */
+  $("tai").value = ""; $("games").value = ""; $("big").value = ""; $("reg").value = "";
+  $("grapeGames").value = ""; $("grape").value = ""; $("diff").value = "";
+  syncAllSliders();
+  $("tai").focus();
+});
+
+var clearArmed = false, clearTimer = null;
+$("btnClearHist").addEventListener("click", function(){
+  var btn = $("btnClearHist");
+  if (!clearArmed){
+    clearArmed = true;
+    btn.textContent = "本当に全消去？";
+    btn.className = "btn-small danger";
+    clearTimer = setTimeout(function(){
+      clearArmed = false; btn.textContent = "全消去"; btn.className = "btn-small";
+    }, 4000);
+    return;
+  }
+  clearTimeout(clearTimer);
+  clearArmed = false;
+  btn.textContent = "全消去"; btn.className = "btn-small";
+  histEntries = [];
+  renderHistory();
+  showMsg("履歴を全て消しました。", false);
+});
+
+$("machine").addEventListener("change", updateTables);
+
+/* スライダーと数字入力の連動。初期値は空欄（スライダーは0）。
+   数字がスライダーの上限を超えたら、スライダーは上限で止まる。 */
+var SLIDER_PAIRS = [["games","gamesRange"],["big","bigRange"],["reg","regRange"],
+  ["grapeGames","grapeGamesRange"],["grape","grapeRange"]];
+function syncSliderFromNumber(numId, rangeId){
+  var v = parseFloat($(numId).value);
+  var r = $(rangeId);
+  r.value = isNaN(v) ? 0 : Math.max(0, Math.min(Number(r.max), v));
+}
+function syncAllSliders(){
+  SLIDER_PAIRS.forEach(function(pair){ syncSliderFromNumber(pair[0], pair[1]); });
+}
+SLIDER_PAIRS.forEach(function(pair){
+  $(pair[1]).addEventListener("input", function(){ $(pair[0]).value = $(pair[1]).value; });
+  $(pair[0]).addEventListener("input", function(){ syncSliderFromNumber(pair[0], pair[1]); });
+});
+
+
+/* 機種欄横の? : 選んでいる機種の遊び方だけを出す専用説明。
+   他の機種の分は出さず、機種を変えたら中身もその機種に変わる。 */
+function renderMachineHelp(){
+  var key = $("machine").value;
+  var m = DATA[key];
+  $("machineHelpTitle").textContent = m.name + "の遊び方";
+  $("btnMachineHelp").setAttribute("aria-label", m.name + "の遊び方を開く");
+
+  var cherrySteps = key === "happy"
+    ? "<li><strong>① 最初に左リールを止めます。</strong>簡易な狙い方は、7の絵柄が枠の中に来るように狙うことです（7を上段に止めるとチェリーを取りこぼします）</li>" +
+      "<li>上級の狙い方は、上にピエロが付いた<strong>⑬番のBARを上段に正確に止める</strong>ことです</li>" +
+      "<li><strong>② 中リールと右リールは、狙う図柄はありません。</strong>適当なところで止めて大丈夫です</li>"
+    : "<li><strong>① 最初に左リールを止めます。</strong>BARが枠の上〜上段に来るように狙います</li>" +
+      "<li><strong>② 中リールと右リールは、狙う図柄はありません。</strong>適当なところで止めて大丈夫です</li>";
+
+  var cherryAim = key === "happy"
+    ? "左リールは7の絵柄が枠の中に来るように狙います"
+    : "左リールはBARが枠の上〜上段に来るように狙います";
+
+  var reverseNote = "";
+  var reverseSteps;
+  if (key === "neoim"){
+    reverseSteps =
+      "<li><strong>① 最初に右リールを止めます。</strong>7が上段〜中段に来るように狙います</li>" +
+      "<li><strong>② 右リールの上段にベルが出たら</strong>、次に中リールはBARを目安にしてベルを狙います。ベルが同じラインに並んだら、最後に左リールはベルの付いた7（20番）を目安にしてベルを狙います。3つ並べばベル入賞（14枚）です</li>" +
+      "<li><strong>③ 右リールの上段にピエロが出たら</strong>、次に中リールは7を目安にしてピエロを狙います。ピエロが同じラインに並んだら、最後に左リールは10番の7を目安にしてピエロを狙います。3つ並べばピエロ入賞（10枚）です</li>" +
+      "<li><strong>④ 右リールに7が止まって、ベルもピエロも出ていない時</strong>は、" + cherryAim + "。中リールは適当なところで止めて大丈夫です</li>";
+  } else if (key === "happy"){
+    reverseNote = '<div class="machine-note"><p class="mn-title">この機種のポイント</p>' +
+      "<p>ベル・ピエロが各約1/655とよく成立するので、逆押しで拾う価値が一番大きい機種です。</p></div>";
+    reverseSteps =
+      "<li><strong>① 最初に右リールを止めます。</strong>7が上段〜中段に来るように狙います</li>" +
+      "<li><strong>② 右リールにベルが出たら</strong>、次に中リールは7が枠の下に来るように狙ってベルを同じラインに並べます。並んだら、最後に左リールは7が中段〜下段に来るように狙ってベルを並べます。3つ並べばベル入賞（14枚）です</li>" +
+      "<li><strong>③ 右リールにピエロが出たら</strong>、次に中リールはBARを目安にしてピエロを狙います。ピエロが同じラインに並んだら、最後に左リールもBARを目安にしてピエロを狙います。3つ並べばピエロ入賞（10枚）です</li>" +
+      "<li><strong>④ 右リールに7が止まって、ベルもピエロも出ていない時</strong>は、" + cherryAim + "。中リールは適当なところで止めて大丈夫です</li>";
+  } else if (key === "mr"){
+    reverseNote = '<div class="machine-note"><p class="mn-title">この機種のポイント</p>' +
+      "<p>ピエロとボーナスが同時に当たることがあります。ピエロをこぼさないことが大事です。</p></div>";
+    reverseSteps =
+      "<li><strong>① 最初に右リールを止めます。</strong>7が上段〜中段に来るように狙います</li>" +
+      "<li><strong>② 右リールにベルが出たら</strong>、次に中リールは7を目安にしてベルを狙います。ベルが同じラインに並んだら、最後に左リールは10番の7を目安にしてベルを狙います。3つ並べばベル入賞（14枚）です</li>" +
+      "<li><strong>③ 右リールにピエロが出たら</strong>、次に中リールは7を目安にしてピエロを狙います。ピエロが同じラインに並んだら、最後に左リールも7を目安にしてピエロを狙います。3つ並べばピエロ入賞（10枚）です</li>" +
+      "<li><strong>④ 右リールに7が止まって、ベルもピエロも出ていない時</strong>は、" + cherryAim + "。中リールは適当なところで止めて大丈夫です</li>";
+  } else if (key === "girls"){
+    reverseSteps =
+      "<li><strong>① 最初に右リールを止めます。</strong>②番の7が中段に来るように狙います</li>" +
+      "<li><strong>② 右リールの下段にベルが出たら</strong>、次に中リールでベルを同じラインに狙います。並んだら、最後に左リールでもベルを狙います。3つ並べばベル入賞（14枚）です</li>" +
+      "<li><strong>③ 右リールの上段にピエロが出たら</strong>、次に中リールでピエロを同じラインに狙います。並んだら、最後に左リールでもピエロを狙います。3つ並べばピエロ入賞（10枚）です</li>" +
+      "<li><strong>④ 右リールにベルもピエロも出ていない時</strong>は、" + cherryAim + "。中リールは適当なところで止めて大丈夫です</li>";
+  } else {
+    reverseNote = '<div class="machine-note"><p class="mn-title">この機種のポイント</p>' +
+      "<p>ベル・ピエロは約1/1000前後と稀なので、順押しのチェリー狙いだけでも損は小さいです。逆押しをする場合は、下の手順です。</p></div>";
+    reverseSteps =
+      "<li><strong>① 最初に右リールを止めます。</strong>7が上段〜中段に来るように狙います</li>" +
+      "<li><strong>② 右リールにベルが出たら</strong>、ベルが成立している可能性があります。次に中リールにもベルを同じラインに狙います。並んだら、最後に左リールにもベルを狙います。3つ並べばベル入賞（14枚）です</li>" +
+      "<li><strong>③ 右リールにピエロが出たら</strong>、次に中リールにもピエロを同じラインに狙います。並んだら、最後に左リールにもピエロを狙います。3つ並べばピエロ入賞（10枚）です</li>" +
+      "<li><strong>④ 右リールに7が止まって、ベルもピエロも出ていない時</strong>は、" + cherryAim + "。中リールは適当なところで止めて大丈夫です</li>";
+  }
+
+  $("machineHelpBody").innerHTML =
+    '<h3 class="help-section">チェリー狙い（順押し）</h3>' +
+    "<p>チェリーは左リールで決まります。左リールだけ狙って止めれば、チェリー（2枚）と、チェリーと同時に当たったボーナスを取りこぼしません。</p>" +
+    "<ul>" + cherrySteps + "</ul>" +
+    "<p>この打ち方ではベル・ピエロは狙えないので、成立していてもこぼれます。ベル・ピエロも拾いたい場合は、下の逆押しです。</p>" +
+    "<p>この打ち方で打っていたら、ブドウ・差枚のところで「チェリーを狙っていた？」を「<strong>狙っていた</strong>」にしてください。差枚からブドウの回数を計算する時に、チェリーで出た枚数の分を差し引くために使います。</p>" +
+    '<h3 class="help-section">逆押しベル・ピエロ</h3>' +
+    "<p>役が成立しているかどうかは、レバーを叩いた時点で決まっています。狙い方で出やすくなるわけではなく、成立しているベル・ピエロを取りこぼさないための打ち方です。順押し（左から止める打ち方）だとベル・ピエロは狙えず、こぼれます。</p>" +
+    "<p>回っている時は、ベルやピエロ自体は見えません。見えるのは<strong>赤い7</strong>と、黒い<strong>BAR</strong>です。「ベルを狙う」というのは、ベルを見てボタンを押すことではありません。ベル・ピエロは7やBARの近くに配置されているので、<strong>7やBARをどの位置に止めるか</strong>で狙います。赤い7や黒いBARが来た時に、その図柄を目印にしてボタンを押してください。</p>" +
+    reverseNote +
+    "<h4>やる手順</h4>" +
+    "<ul>" + reverseSteps + "</ul>";
+  $("machineHelpBody").scrollTop = 0;
+}
+function openMachineHelp(){
+  renderMachineHelp();
+  $("machineHelpOverlay").className = "open";
+  $("btnMachineHelpClose").focus();
+}
+function closeMachineHelp(){
+  $("machineHelpOverlay").className = "";
+  $("btnMachineHelp").focus();
+}
+$("btnMachineHelp").addEventListener("click", openMachineHelp);
+$("btnMachineHelpClose").addEventListener("click", closeMachineHelp);
+$("machineHelpOverlay").addEventListener("click", function(ev){
+  if (ev.target === $("machineHelpOverlay")) closeMachineHelp();
+});
+
+/* 右上の?タブ: 使い方／計算の仕方 の2ページ。
+   参考確率の表はメイン画面に常時表示。チェリー狙い・逆押しは機種欄横の?、
+   ブドウ・差枚はその見出し横の?にある。 */
+var helpPage = 0;
+function showHelpPage(n){
+  var pages = document.querySelectorAll(".help-page");
+  /* 循環式: 1ページ目で左→2ページ目、2ページ目で右→1ページ目 */
+  helpPage = ((n % pages.length) + pages.length) % pages.length;
+  Array.prototype.forEach.call(pages, function(pg, i){
+    pg.className = "help-page" + (i === helpPage ? " active" : "");
+  });
+  $("helpTitle").textContent = pages[helpPage].getAttribute("data-title");
+  $("helpPageNo").textContent = (helpPage + 1) + " / " + pages.length;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-help-dot]"), function(dot){
+    var on = Number(dot.getAttribute("data-help-dot")) === helpPage;
+    dot.className = "help-dot" + (on ? " active" : "");
+    if (on) dot.setAttribute("aria-current", "page");
+    else dot.removeAttribute("aria-current");
+  });
+  $("helpBody").scrollTop = 0;
+}
+var helpOpener = null;
+function openHelp(opener){
+  showHelpPage(0);
+  helpOpener = opener || $("btnHelp");
+  $("helpOverlay").className = "open";
+  $("btnHelpClose").focus();
+}
+function closeHelp(){
+  $("helpOverlay").className = "";
+  (helpOpener || $("btnHelp")).focus();
+}
+$("btnHelp").addEventListener("click", function(){ openHelp($("btnHelp")); });
+$("btnHelpPrev").addEventListener("click", function(){ showHelpPage(helpPage - 1); });
+$("btnHelpNext").addEventListener("click", function(){ showHelpPage(helpPage + 1); });
+Array.prototype.forEach.call(document.querySelectorAll("[data-help-dot]"), function(dot){
+  dot.addEventListener("click", function(){
+    showHelpPage(Number(dot.getAttribute("data-help-dot")));
+  });
+});
+/* ヘルプのスワイプ: 左に払うと次のページ、右に払うと前のページ。
+   縦スクロールと競合しないよう、横の動きが縦よりはっきり大きい時だけ反応する。
+   指の動きに合わせてページが少し付いてきて、60px以上払ったら切り替わる。
+   矢印・点・ページ番号はそのまま使える。 */
+(function(){
+  var body = $("helpBody");
+  var startX = 0, startY = 0, dx = 0, dy = 0;
+  var tracking = false, horizontal = false;
+  function activePage(){ return body.querySelector(".help-page.active"); }
+  function resetDrag(){
+    var pg = activePage();
+    if (pg){ pg.style.transition = ""; pg.style.transform = ""; pg.style.opacity = ""; }
+  }
+  body.addEventListener("touchstart", function(ev){
+    if (ev.touches.length !== 1){ tracking = false; return; }
+    startX = ev.touches[0].clientX;
+    startY = ev.touches[0].clientY;
+    dx = 0; dy = 0;
+    tracking = true; horizontal = false;
+  }, { passive: true });
+  body.addEventListener("touchmove", function(ev){
+    if (!tracking || ev.touches.length !== 1) return;
+    dx = ev.touches[0].clientX - startX;
+    dy = ev.touches[0].clientY - startY;
+    if (!horizontal){
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 12) return;
+      /* 横が縦よりはっきり大きい時だけ横スワイプとして扱う。
+         そうでなければ縦スクロールに任せて、こちらは何もしない */
+      if (Math.abs(dx) <= Math.abs(dy) * 1.4){ tracking = false; return; }
+      horizontal = true;
+    }
+    ev.preventDefault();
+    var pg = activePage();
+    if (pg){
+      pg.style.transition = "none"; /* 払っている間は指にそのまま付いてくる */
+      var follow = Math.max(-160, Math.min(160, dx));
+      pg.style.transform = "translateX(" + follow + "px)";
+      pg.style.opacity = String(1 - Math.min(0.35, Math.abs(dx) / 400));
+    }
+  }, { passive: false });
+  function finish(cancelled){
+    if (!tracking) return;
+    tracking = false;
+    var wasHorizontal = horizontal;
+    horizontal = false;
+    resetDrag();
+    if (cancelled || !wasHorizontal) return;
+    if (Math.abs(dx) < 60 || Math.abs(dx) <= Math.abs(dy) * 1.4) return;
+    var dir = dx < 0 ? 1 : -1; /* 左払い=次へ、右払い=前へ */
+    showHelpPage(helpPage + dir);
+    /* 新しいページは払った向きから少し滑り込んでくる */
+    var pg = activePage();
+    if (pg && !window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+      pg.style.transition = "none";
+      pg.style.transform = "translateX(" + (dir > 0 ? 48 : -48) + "px)";
+      pg.style.opacity = "0.4";
+      void pg.offsetWidth;
+      pg.style.transition = "";
+      pg.style.transform = "";
+      pg.style.opacity = "";
+    }
+  }
+  body.addEventListener("touchend", function(){ finish(false); }, { passive: true });
+  body.addEventListener("touchcancel", function(){ finish(true); }, { passive: true });
+})();
+/* ブドウ・差枚の見出し横の? : 右上の全体ヘルプではなく、
+   ブドウ・差枚だけの専用説明を開く。
+   summaryの中にあるので、開閉が起きないようクリックを止める。 */
+function openGrapeHelp(){
+  $("grapeHelpOverlay").className = "open";
+  $("btnGrapeHelpClose").focus();
+}
+function closeGrapeHelp(){
+  $("grapeHelpOverlay").className = "";
+  $("btnGrapeHelp").focus();
+}
+$("btnGrapeHelp").addEventListener("click", function(ev){
+  ev.preventDefault();
+  ev.stopPropagation();
+  openGrapeHelp();
+});
+$("btnGrapeHelpClose").addEventListener("click", closeGrapeHelp);
+$("grapeHelpOverlay").addEventListener("click", function(ev){
+  if (ev.target === $("grapeHelpOverlay")) closeGrapeHelp();
+});
+$("btnHelpClose").addEventListener("click", closeHelp);
+$("helpOverlay").addEventListener("click", function(ev){
+  if (ev.target === $("helpOverlay")) closeHelp();
+});
+document.addEventListener("keydown", function(ev){
+  if ($("machineHelpOverlay").className === "open"){
+    if (ev.key === "Escape") closeMachineHelp();
+    return;
+  }
+  if ($("grapeHelpOverlay").className === "open"){
+    if (ev.key === "Escape") closeGrapeHelp();
+    return;
+  }
+  if ($("helpOverlay").className !== "open") return;
+  if (ev.key === "Escape") closeHelp();
+  else if (ev.key === "ArrowLeft") showHelpPage(helpPage - 1);
+  else if (ev.key === "ArrowRight") showHelpPage(helpPage + 1);
+});
+
+loadHist();
+updateTables();
+renderHistory();
+</script>
+</body>
+</html>
