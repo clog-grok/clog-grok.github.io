@@ -189,15 +189,26 @@
   .grape-example .ex-num b{color:var(--gold)}
   #btnGrapeHelpClose,#btnMachineHelpClose{background:var(--panel2);border:1px solid var(--line);color:var(--text);
     border-radius:12px;min-width:52px;min-height:52px;padding:4px 12px;font-size:1.2rem;font-weight:700}
-  .help-dialog{background:var(--panel);width:100%;height:100dvh;
+  /* Xのアプリ内ブラウザ対策: 高さはdvh（バーの出入りで変わる）ではなく
+     svh（バーが出ている時の見える高さ）で固定する。dvhだと下のバーに
+     隠れる分まで広がって「← 1/2 →」が見えなくなり、広げようとすると
+     高さが変わって元に戻ってしまう。svhならフッターが常に見える位置に
+     止まり、バーが隠れても高さは変わらない（下に少し余白が出るだけ）。 */
+  .help-dialog{background:var(--panel);width:100%;
+    height:100vh;height:100svh;max-height:100svh;
     display:flex;flex-direction:column;overflow:hidden}
-  .help-head{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  /* 説明を開いている間は後ろの画面をスクロールさせない。
+     後ろが動くとXのバーが出入りして画面が跳ねる原因になる */
+  html.overlay-open,html.overlay-open body{overflow:hidden;overscroll-behavior:none}
+  .help-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;
     width:100%;max-width:720px;margin:0 auto;box-sizing:border-box;
     padding:14px 18px 12px;border-bottom:1px solid var(--line)}
   .help-head h2{font-size:1.25rem;margin:0}
   #btnHelpClose{background:var(--panel2);border:1px solid var(--line);color:var(--text);
     border-radius:12px;min-width:52px;min-height:52px;padding:4px 12px;font-size:1.2rem;font-weight:700}
-  .help-body{overflow-y:auto;flex:1;width:100%;max-width:720px;margin:0 auto;box-sizing:border-box;
+  .help-body{overflow-y:auto;flex:1;min-height:0;overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    width:100%;max-width:720px;margin:0 auto;box-sizing:border-box;
     padding:20px 20px 36px;font-size:1.06rem;line-height:1.75;color:#d8dbe2}
   .help-body h3{color:var(--text);font-size:1.18rem;margin:28px 0 8px;line-height:1.4}
   .help-body h3:first-child{margin-top:0}
@@ -248,7 +259,7 @@
   @media (prefers-reduced-motion:no-preference){
     .help-page.active{transition:transform .18s ease,opacity .18s ease}
   }
-  .help-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  .help-foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;
     width:100%;max-width:720px;margin:0 auto;box-sizing:border-box;
     padding:10px 18px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     border-top:1px solid var(--line);background:var(--panel)}
@@ -1067,14 +1078,27 @@ function renderMachineHelp(){
     "<ul>" + reverseSteps + "</ul>";
   $("machineHelpBody").scrollTop = 0;
 }
+/* 説明画面を開いている間、後ろの画面のスクロールを止める。
+   focusはスクロールを伴わない形にして、開いた瞬間に画面が跳ねないようにする */
+function syncOverlayLock(){
+  var anyOpen = $("helpOverlay").className === "open" ||
+    $("grapeHelpOverlay").className === "open" ||
+    $("machineHelpOverlay").className === "open";
+  document.documentElement.className = anyOpen ? "overlay-open" : "";
+}
+function focusNoScroll(el){
+  try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+}
 function openMachineHelp(){
   renderMachineHelp();
   $("machineHelpOverlay").className = "open";
-  $("btnMachineHelpClose").focus();
+  syncOverlayLock();
+  focusNoScroll($("btnMachineHelpClose"));
 }
 function closeMachineHelp(){
   $("machineHelpOverlay").className = "";
-  $("btnMachineHelp").focus();
+  syncOverlayLock();
+  focusNoScroll($("btnMachineHelp"));
 }
 $("btnMachineHelp").addEventListener("click", openMachineHelp);
 $("btnMachineHelpClose").addEventListener("click", closeMachineHelp);
@@ -1108,11 +1132,13 @@ function openHelp(opener){
   showHelpPage(0);
   helpOpener = opener || $("btnHelp");
   $("helpOverlay").className = "open";
-  $("btnHelpClose").focus();
+  syncOverlayLock();
+  focusNoScroll($("btnHelpClose"));
 }
 function closeHelp(){
   $("helpOverlay").className = "";
-  (helpOpener || $("btnHelp")).focus();
+  syncOverlayLock();
+  focusNoScroll(helpOpener || $("btnHelp"));
 }
 $("btnHelp").addEventListener("click", function(){ openHelp($("btnHelp")); });
 $("btnHelpPrev").addEventListener("click", function(){ showHelpPage(helpPage - 1); });
@@ -1192,11 +1218,13 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-help-dot]"), funct
    summaryの中にあるので、開閉が起きないようクリックを止める。 */
 function openGrapeHelp(){
   $("grapeHelpOverlay").className = "open";
-  $("btnGrapeHelpClose").focus();
+  syncOverlayLock();
+  focusNoScroll($("btnGrapeHelpClose"));
 }
 function closeGrapeHelp(){
   $("grapeHelpOverlay").className = "";
-  $("btnGrapeHelp").focus();
+  syncOverlayLock();
+  focusNoScroll($("btnGrapeHelp"));
 }
 $("btnGrapeHelp").addEventListener("click", function(ev){
   ev.preventDefault();
