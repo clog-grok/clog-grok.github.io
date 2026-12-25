@@ -190,17 +190,20 @@
   #btnGrapeHelpClose,#btnMachineHelpClose{background:var(--panel2);border:1px solid var(--line);color:var(--text);
     border-radius:12px;min-width:52px;min-height:52px;padding:4px 12px;font-size:1.2rem;font-weight:700}
   /* Xのアプリ内ブラウザ対策: Xのシートはつまみで広げたり戻したりでき、
-     見えている高さがその都度変わる。高さをsvh（一番小さい時の高さ）で
-     固定すると、シートを広げても説明画面が追いつかず下に余分な空白が
-     残り、戻した時に下の「← 1/2 →」が上に跳ねて本文を隠してしまう。
-     そこで高さは固定せず、実際に見えている高さに追従させる:
-     基本はdvh（今見えている高さ）で、JSがvisualViewportの高さを
-     --app-hに入れて上書きする。広げればフッターは下がって空白は出ず、
-     戻せばその高さに収まる。本文はflexで残りの高さだけを使うので、
+     見えている高さがその都度変わる。ここで高さをdvhやJSの
+     visualViewportで追従させると、シートを広げた直後はフッターが
+     下についてくるのに、その後に小さい高さが伝わってきて、触って
+     いないのにフッターが上へ戻り、下に余分な空白が残って本文の
+     見える範囲が狭くなってしまう（実機で確認済み）。
+     そこで高さは数値で追従させず、画面に固定した土台（inset:0の
+     オーバーレイ）いっぱいの100%にする。土台自体がシートの
+     大きさに合わせて伸び縮みするので、広げればフッターは下がった
+     まま上へ戻らず、戻せばその高さに収まる。後から小さい高さが
+     伝わってきても、こちらで高さを書き換える仕組みがないので
+     跳ね返らない。本文はflexで残りの高さだけを使うので、
      フッターと重なることもない。 */
   .help-dialog{background:var(--panel);width:100%;
-    height:100vh;height:100dvh;height:var(--app-h,100dvh);
-    max-height:100dvh;max-height:var(--app-h,100dvh);
+    height:100%;max-height:100%;
     display:flex;flex-direction:column;overflow:hidden}
   /* 説明を開いている間は後ろの画面をスクロールさせない。
      後ろが動くとXのバーが出入りして画面が跳ねる原因になる */
@@ -215,6 +218,11 @@
     -webkit-overflow-scrolling:touch;
     width:100%;max-width:720px;margin:0 auto;box-sizing:border-box;
     padding:20px 20px 36px;font-size:1.06rem;line-height:1.75;color:#d8dbe2}
+  /* フッターのない説明（ブドウ・差枚／機種の遊び方）は、最後まで
+     スクロールした時に最終行がXの下のバーに隠れないよう、
+     下にバーを避ける分の余白を足す（フッターと同じ36pxで頭打ち） */
+  #grapeHelpOverlay .help-body,#machineHelpOverlay .help-body{
+    padding-bottom:calc(28px + max(min(env(safe-area-inset-bottom,0px),36px),var(--bottom-padding,0px)))}
   .help-body h3{color:var(--text);font-size:1.18rem;margin:28px 0 8px;line-height:1.4}
   .help-body h3:first-child{margin-top:0}
   .help-body h3.help-section{font-size:1.32rem;margin:0 0 12px}
@@ -264,9 +272,17 @@
   @media (prefers-reduced-motion:no-preference){
     .help-page.active{transition:transform .18s ease,opacity .18s ease}
   }
+  /* フッターの下の余白: 説明画面は土台いっぱいの高さなので、下端は
+     Xの下のバー（github.ioの表示）の下まで来る。矢印がバーに
+     重ならない分の余白は要るが、safe-area-inset-bottomをそのまま
+     使うと、Xではバーの高さより大きく取られて下に空白が残り、
+     シートを広げた後にその値が増えるとフッターが上へ押し戻される。
+     バーとホームインジケータを避けるのに足りる36pxで頭打ちにして、
+     広げた後に値が増えてもフッターが動かないようにする。
+     Muse側の下部バーの分（--bottom-padding）はそのまま使う。 */
   .help-foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;
     width:100%;max-width:720px;margin:0 auto;box-sizing:border-box;
-    padding:10px 18px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    padding:10px 18px calc(12px + max(min(env(safe-area-inset-bottom,0px),36px),var(--bottom-padding,0px)));
     border-top:1px solid var(--line);background:var(--panel)}
   .help-nav{background:var(--panel2);color:var(--text);border:1px solid var(--line);
     border-radius:12px;padding:4px 0;font-weight:700;min-width:64px;min-height:56px;font-size:1.6rem;line-height:1}
@@ -1083,33 +1099,17 @@ function renderMachineHelp(){
     "<ul>" + reverseSteps + "</ul>";
   $("machineHelpBody").scrollTop = 0;
 }
-/* 説明画面の高さを、実際に見えている高さに合わせ続ける。
-   Xのアプリ内ブラウザでは、シートのつまみを上げ下げすると見えている
-   高さが変わる。CSSのdvhだけでは追従が遅れたりずれたりして、下に
-   空白が残ったりフッターが跳ねたりするため、visualViewportの高さを
-   --app-hに入れて説明画面の高さにする。シートを広げればその分だけ
-   高くなって空白は出ず、戻せばその高さに収まる。 */
-var appHeightRaf = 0;
-function syncAppHeight(){
-  appHeightRaf = 0;
-  var h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-  if (!h) return;
-  document.documentElement.style.setProperty("--app-h", Math.round(h) + "px");
-}
-function queueSyncAppHeight(){
-  if (appHeightRaf) return;
-  appHeightRaf = window.requestAnimationFrame(syncAppHeight);
-}
-syncAppHeight();
-window.addEventListener("resize", queueSyncAppHeight);
-window.addEventListener("orientationchange", queueSyncAppHeight);
-if (window.visualViewport)
-  window.visualViewport.addEventListener("resize", queueSyncAppHeight);
+/* 説明画面の高さはJSで追従させない。Xのアプリ内ブラウザでは、
+   シートを広げた直後に見えている高さが伝わってフッターが下へ
+   ついてくるのに、その後に小さい高さが伝わってきて、触っていない
+   のにフッターが上へ戻り下に空白が残った（visualViewportを
+   --app-hに入れて高さにする形で実機確認済み）。高さはCSSで
+   固定した土台いっぱいの100%にしてあり、土台自体がシートの
+   大きさに合わせて伸び縮みするので、JSで書き換える必要がない。 */
 
 /* 説明画面を開いている間、後ろの画面のスクロールを止める。
    focusはスクロールを伴わない形にして、開いた瞬間に画面が跳ねないようにする */
 function syncOverlayLock(){
-  syncAppHeight();
   var anyOpen = $("helpOverlay").className === "open" ||
     $("grapeHelpOverlay").className === "open" ||
     $("machineHelpOverlay").className === "open";
