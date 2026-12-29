@@ -85,9 +85,14 @@
      欄の中に収まるようにする（JSが桁数でクラスを付け外しする） */
   .stepper input.fit-5{font-size:1rem;letter-spacing:-.02em}
   .stepper input.fit-6{font-size:.88rem;letter-spacing:-.03em}
+  /* 長押しで連続増減するので、押している間に画面がスクロールして
+     途中で止まらないよう、このボタン上ではスクロールを始めない */
   .step-btn{flex:none;width:38px;min-height:44px;border-radius:10px;border:1px solid var(--line);
-    background:var(--panel2);color:var(--text);font-size:1.3rem;font-weight:800;line-height:1;padding:0}
+    background:var(--panel2);color:var(--text);font-size:1.3rem;font-weight:800;line-height:1;padding:0;
+    touch-action:none}
   .step-btn:active{color:var(--gold);border-color:var(--gold)}
+  /* 長押しの繰り返しに入ったら金色に塗って、動いていることが分かるようにする */
+  .step-btn.holding{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
   /* ブドウの2行も総回転数などと同じ−／＋付きにする。ラベルが
      「区間の回転数」と長い分だけラベル欄を広くし、文字は少し小さくして
      スライダーの幅を残す */
@@ -386,27 +391,27 @@
       <label for="games">総回転数</label>
       <input type="range" id="gamesRange" min="0" max="10000" step="10" value="0" aria-label="総回転数スライダー">
       <div class="stepper">
-        <button type="button" class="step-btn" data-step-target="games" data-step="-1" aria-label="総回転数を1減らす">−</button>
+        <button type="button" class="step-btn" data-step-target="games" data-step="-1" aria-label="総回転数を減らす（長押しで連続）">−</button>
         <input type="text" id="games" inputmode="numeric" pattern="[0-9]*" placeholder="0" autocomplete="off" data-select-all>
-        <button type="button" class="step-btn" data-step-target="games" data-step="1" aria-label="総回転数を1増やす">＋</button>
+        <button type="button" class="step-btn" data-step-target="games" data-step="1" aria-label="総回転数を増やす（長押しで連続）">＋</button>
       </div>
     </div>
     <div class="slider-row">
       <label for="big">BIG</label>
       <input type="range" id="bigRange" min="0" max="60" step="1" value="0" aria-label="BIGスライダー">
       <div class="stepper">
-        <button type="button" class="step-btn" data-step-target="big" data-step="-1" aria-label="BIGを1減らす">−</button>
+        <button type="button" class="step-btn" data-step-target="big" data-step="-1" aria-label="BIGを減らす（長押しで連続）">−</button>
         <input type="text" id="big" inputmode="numeric" pattern="[0-9]*" placeholder="0" autocomplete="off" data-select-all>
-        <button type="button" class="step-btn" data-step-target="big" data-step="1" aria-label="BIGを1増やす">＋</button>
+        <button type="button" class="step-btn" data-step-target="big" data-step="1" aria-label="BIGを増やす（長押しで連続）">＋</button>
       </div>
     </div>
     <div class="slider-row">
       <label for="reg">REG</label>
       <input type="range" id="regRange" min="0" max="60" step="1" value="0" aria-label="REGスライダー">
       <div class="stepper">
-        <button type="button" class="step-btn" data-step-target="reg" data-step="-1" aria-label="REGを1減らす">−</button>
+        <button type="button" class="step-btn" data-step-target="reg" data-step="-1" aria-label="REGを減らす（長押しで連続）">−</button>
         <input type="text" id="reg" inputmode="numeric" pattern="[0-9]*" placeholder="0" autocomplete="off" data-select-all>
-        <button type="button" class="step-btn" data-step-target="reg" data-step="1" aria-label="REGを1増やす">＋</button>
+        <button type="button" class="step-btn" data-step-target="reg" data-step="1" aria-label="REGを増やす（長押しで連続）">＋</button>
       </div>
     </div>
 
@@ -417,18 +422,18 @@
           <label for="grapeGames">区間の回転数</label>
           <input type="range" id="grapeGamesRange" min="0" max="10000" step="10" value="0" aria-label="区間の回転数スライダー">
           <div class="stepper">
-            <button type="button" class="step-btn" data-step-target="grapeGames" data-step="-1" aria-label="区間の回転数を1減らす">−</button>
+            <button type="button" class="step-btn" data-step-target="grapeGames" data-step="-1" aria-label="区間の回転数を減らす（長押しで連続）">−</button>
             <input type="text" id="grapeGames" inputmode="numeric" pattern="[0-9]*" placeholder="例300回転" autocomplete="off" data-select-all>
-            <button type="button" class="step-btn" data-step-target="grapeGames" data-step="1" aria-label="区間の回転数を1増やす">＋</button>
+            <button type="button" class="step-btn" data-step-target="grapeGames" data-step="1" aria-label="区間の回転数を増やす（長押しで連続）">＋</button>
           </div>
         </div>
         <div class="slider-row grape-slider">
           <label for="grape">ブドウ回数</label>
           <input type="range" id="grapeRange" min="0" max="2000" step="1" value="0" aria-label="ブドウ回数スライダー">
           <div class="stepper">
-            <button type="button" class="step-btn" data-step-target="grape" data-step="-1" aria-label="ブドウ回数を1減らす">−</button>
+            <button type="button" class="step-btn" data-step-target="grape" data-step="-1" aria-label="ブドウ回数を減らす（長押しで連続）">−</button>
             <input type="text" id="grape" inputmode="numeric" pattern="[0-9]*" placeholder="例52回" autocomplete="off" data-select-all>
-            <button type="button" class="step-btn" data-step-target="grape" data-step="1" aria-label="ブドウ回数を1増やす">＋</button>
+            <button type="button" class="step-btn" data-step-target="grape" data-step="1" aria-label="ブドウ回数を増やす（長押しで連続）">＋</button>
           </div>
         </div>
         <div class="row2 row-diff-cherry" style="margin-top:8px">
@@ -569,7 +574,7 @@
         <h3 class="help-section">入力の仕方</h3>
         <ul>
           <li>機種・台番号を選び、<strong>総回転数・BIG・REG</strong>を入れて「判別する」</li>
-          <li>数字はスライダーで大まかに合わせ、数字の両脇の<strong>−／＋ボタン</strong>で1ずつ微調整できます。数字欄をタップすると中身が全部選択されるので、そのまま打てば上書きできます</li>
+          <li>数字はスライダーで大まかに合わせ、数字の両脇の<strong>−／＋ボタン</strong>で微調整できます。タップで1ずつ動き、<strong>長押しすると押している間ずっと増減し続けます</strong>（長く押すほど速くなります）。指を離すかボタンからずらすと止まります。数字欄をタップすると中身が全部選択されるので、そのまま打てば上書きできます</li>
           <li>台を比べる時は「履歴に入れる」でランキングに並びます</li>
           <li>同じ機種・同じ台番号は、新しい数字で上書きします</li>
           <li><strong>1,000回転未満</strong>は「まだ判断できません」。数字は参考表示です</li>
@@ -1143,20 +1148,108 @@ SLIDER_PAIRS.forEach(function(pair){
   $(pair[0]).addEventListener("input", function(){ syncSliderFromNumber(pair[0], pair[1]); });
 });
 
-/* −／＋ボタン: 押すたびに1ずつ増減し、スライダーも一緒に動く。
+/* −／＋ボタン: タップで1ずつ、長押しでドゥルルルと連続増減する。
+   押し始めた瞬間にまず1つ動き、少し置いてから繰り返しが始まるので、
+   普通のタップや連打は今まで通り1ずつになる。長く押すほど繰り返しの
+   間隔が短くなり、回転数のような大きい数字の欄では1回に動く量も
+   増える（BIG・REGは1ずつのまま速くなるだけ）。
    空欄は0として扱い、0より下にはならない。上限は付けない
-   （スライダーの上限を超える台もあるため） */
+   （スライダーの上限を超える台もあるため）。
+   指を離すか、ボタンからずらすと止まる */
+function stepOnce(btn, amount){
+  var el = $(btn.getAttribute("data-step-target"));
+  var v = parseFloat(el.value);
+  if (isNaN(v)) v = 0;
+  v += amount;
+  if (v < 0) v = 0;
+  el.value = v;
+  SLIDER_PAIRS.forEach(function(pair){
+    if (pair[0] === el.id) syncSliderFromNumber(pair[0], pair[1]);
+  });
+}
+/* 長押しで1回に動く量の段階。スライダーの上限が大きい欄ほど大きく跳ぶ */
+function stepTiers(btn){
+  var target = btn.getAttribute("data-step-target");
+  var max = 0;
+  SLIDER_PAIRS.forEach(function(pair){
+    if (pair[0] === target) max = Number($(pair[1]).max);
+  });
+  if (max >= 10000) return [1, 5, 10, 50, 100];
+  if (max >= 1000) return [1, 2, 5, 10, 25];
+  return [1];
+}
 Array.prototype.forEach.call(document.querySelectorAll(".step-btn"), function(btn){
+  var dir = Number(btn.getAttribute("data-step"));
+  var tiers = stepTiers(btn);
+  var delayTimer = null, repeatTimer = null, repeatStart = 0;
+  var activeId = null, suppressClick = false, suppressTimer = null;
+
+  function stopRepeat(){
+    if (delayTimer) clearTimeout(delayTimer);
+    if (repeatTimer) clearTimeout(repeatTimer);
+    delayTimer = repeatTimer = null;
+    btn.classList.remove("holding");
+  }
+  function endPress(){
+    activeId = null;
+    stopRepeat();
+    /* 指を離した直後に来るclickを飲み込んだら、少し置いて解除する
+       （キーボードのEnter／Spaceで押した時のclickはそのまま効かせる）。
+       連打の途中で前のタップの解除タイマーが今の押下の抑制を
+       解いてしまい、1タップで2つ増えることがないよう、
+       タイマーは1つだけ持ち、次の押下で必ず取り消す */
+    if (suppressTimer) clearTimeout(suppressTimer);
+    suppressTimer = setTimeout(function(){
+      suppressClick = false; suppressTimer = null;
+    }, 350);
+  }
+  function tick(){
+    var held = Date.now() - repeatStart;
+    var tier = held < 600 ? 0 : held < 1200 ? 1 : held < 2000 ? 2 :
+               held < 3200 ? 3 : 4;
+    if (tier > tiers.length - 1) tier = tiers.length - 1;
+    stepOnce(btn, dir * tiers[tier]);
+    /* 間隔は110msから始めて、押しているほど短く（最短35ms） */
+    repeatTimer = setTimeout(tick, Math.max(35, 110 - held * 0.05));
+  }
+  btn.addEventListener("pointerdown", function(ev){
+    if (activeId !== null) return;
+    if (ev.button !== undefined && ev.button > 0) return;
+    ev.preventDefault();
+    activeId = ev.pointerId;
+    if (suppressTimer) { clearTimeout(suppressTimer); suppressTimer = null; }
+    suppressClick = true;
+    stepOnce(btn, dir);
+    delayTimer = setTimeout(function(){
+      btn.classList.add("holding");
+      repeatStart = Date.now();
+      tick();
+    }, 320);
+    try { btn.setPointerCapture(ev.pointerId); } catch (e) {}
+  });
+  btn.addEventListener("pointermove", function(ev){
+    if (ev.pointerId !== activeId) return;
+    if (!delayTimer && !repeatTimer) return;
+    /* 指がボタンから外れたら止める（行き過ぎた時の逃げ道）。
+       離すまでは押下中として扱うので、その後で指を離しても
+       clickでもう1つ増えることはない */
+    var r = btn.getBoundingClientRect(), m = 14;
+    if (ev.clientX < r.left - m || ev.clientX > r.right + m ||
+        ev.clientY < r.top - m || ev.clientY > r.bottom + m) stopRepeat();
+  });
+  btn.addEventListener("pointerup", function(ev){
+    if (ev.pointerId === activeId) endPress();
+  });
+  btn.addEventListener("pointercancel", function(ev){
+    if (ev.pointerId === activeId) endPress();
+  });
+  btn.addEventListener("lostpointercapture", function(ev){
+    if (ev.pointerId === activeId) endPress();
+  });
+  btn.addEventListener("contextmenu", function(ev){ ev.preventDefault(); });
   btn.addEventListener("click", function(){
-    var el = $(btn.getAttribute("data-step-target"));
-    var v = parseFloat(el.value);
-    if (isNaN(v)) v = 0;
-    v += Number(btn.getAttribute("data-step"));
-    if (v < 0) v = 0;
-    el.value = v;
-    SLIDER_PAIRS.forEach(function(pair){
-      if (pair[0] === el.id) syncSliderFromNumber(pair[0], pair[1]);
-    });
+    if (suppressClick) { suppressClick = false; return; }
+    stepOnce(btn, dir);
   });
 });
 
