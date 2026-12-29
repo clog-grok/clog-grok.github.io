@@ -49,7 +49,25 @@
   /* 差枚はマイナスも入れる欄。スマホの数字キーボードにはマイナス記号が
      ないので、左の±ボタンで符号を切り替えて -1000 と入れられるようにする */
   .diff-row{display:flex;gap:6px;align-items:stretch}
-  .diff-row input{flex:1;min-width:0}
+  /* 数字は中央揃えで、台番号の欄と同じ1.35remの太字にする。
+     差枚だけ左寄せで小さいと、−25のようなマイナスの数字が
+     さらに小さく見えてしまうため。ブドウ・BIG・REG（1.2rem）より
+     一段大きくして、差枚だけ小さい印象にならないようにする */
+  .diff-row input{flex:1;min-width:0;font-size:1.35rem;font-weight:700;
+    text-align:center;padding:4px;font-variant-numeric:tabular-nums}
+  /* 差枚とチェリーの行: チェリー側は「狙っていなかった」の選択肢と
+     ラベル横の?が入る分だけ広くし、差枚側は数字だけなので狭くする */
+  .row-diff-cherry{grid-template-columns:.88fr 1.12fr}
+  .field-label-row{display:flex;align-items:center;gap:4px;min-height:32px;margin:0 0 4px}
+  .field-label-row label{margin:0;white-space:nowrap}
+  #btnCherryHelp{flex:none;width:32px;height:32px;min-height:32px;border-radius:50%;
+    border:1px solid var(--line);background:var(--panel2);color:var(--sub);
+    font-size:.92rem;font-weight:800;line-height:1;padding:0}
+  #btnCherryHelp:active{color:var(--gold);border-color:var(--gold)}
+  @media (max-width:380px){
+    .cherry-label{font-size:.75rem}
+  }
+  .diff-row input::placeholder{font-size:.85rem;font-weight:600}
   #btnDiffSign{flex:none;width:48px;border-radius:10px;border:1px solid var(--line);
     background:var(--panel2);color:var(--text);font-size:1.25rem;font-weight:800;line-height:1;padding:0}
   #btnDiffSign.neg{color:var(--gold);border-color:var(--gold)}
@@ -202,8 +220,8 @@
     color:var(--sub);font-size:1.05rem;font-weight:800;line-height:1;padding:0 2px 0 0}
   #btnHelp:active{color:var(--gold);border-color:var(--gold);background:rgba(34,36,42,.95)}
   #btnHelp:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
-  #helpOverlay,#grapeHelpOverlay,#machineHelpOverlay{display:none;position:fixed;inset:0;z-index:50;background:var(--panel)}
-  #helpOverlay.open,#grapeHelpOverlay.open,#machineHelpOverlay.open{display:block}
+  #helpOverlay,#grapeHelpOverlay,#machineHelpOverlay,#cherryHelpOverlay{display:none;position:fixed;inset:0;z-index:50;background:var(--panel)}
+  #helpOverlay.open,#grapeHelpOverlay.open,#machineHelpOverlay.open,#cherryHelpOverlay.open{display:block}
   .grape-example{background:var(--panel2);border:1px solid var(--line);border-radius:12px;
     padding:14px 16px;margin:0 0 20px}
   .grape-example p{margin:0 0 6px}
@@ -211,7 +229,7 @@
   .grape-example .ex-num{font-size:1.2rem;font-weight:800;color:var(--text);
     font-variant-numeric:tabular-nums}
   .grape-example .ex-num b{color:var(--gold)}
-  #btnGrapeHelpClose,#btnMachineHelpClose{background:var(--panel2);border:1px solid var(--line);color:var(--text);
+  #btnGrapeHelpClose,#btnMachineHelpClose,#btnCherryHelpClose{background:var(--panel2);border:1px solid var(--line);color:var(--text);
     border-radius:12px;min-width:52px;min-height:52px;padding:4px 12px;font-size:1.2rem;font-weight:700}
   /* Xのアプリ内ブラウザ対策: Xのシートはつまみで広げたり戻したりでき、
      見えている高さがその都度変わる。ここで高さをdvhやJSの
@@ -245,7 +263,7 @@
   /* フッターのない説明（ブドウ・差枚／機種の遊び方）は、最後まで
      スクロールした時に最終行がXの下のバーに隠れないよう、
      下にバーを避ける分の余白を足す（フッターと同じ36pxで頭打ち） */
-  #grapeHelpOverlay .help-body,#machineHelpOverlay .help-body{
+  #grapeHelpOverlay .help-body,#machineHelpOverlay .help-body,#cherryHelpOverlay .help-body{
     padding-bottom:calc(28px + max(min(env(safe-area-inset-bottom,0px),36px),var(--bottom-padding,0px)))}
   .help-body h3{color:var(--text);font-size:1.18rem;margin:28px 0 8px;line-height:1.4}
   .help-body h3:first-child{margin-top:0}
@@ -392,16 +410,19 @@
           <input type="range" id="grapeRange" min="0" max="400" step="1" value="0" aria-label="ブドウ回数スライダー">
           <input type="text" id="grape" inputmode="numeric" pattern="[0-9]*" placeholder="例52回" autocomplete="off" data-select-all>
         </div>
-        <div class="row2" style="margin-top:8px">
+        <div class="row2 row-diff-cherry" style="margin-top:8px">
           <div>
-            <label for="diff">差枚数</label>
+            <div class="field-label-row"><label for="diff">差枚数</label></div>
             <div class="diff-row">
               <button type="button" id="btnDiffSign" aria-label="差枚のプラス・マイナスを切り替える" aria-pressed="false">±</button>
-              <input type="text" id="diff" inputmode="numeric" placeholder="例 500 / -1000" autocomplete="off" data-select-all>
+              <input type="text" id="diff" inputmode="numeric" placeholder="例 500 / −1000" autocomplete="off" data-select-all>
             </div>
           </div>
           <div>
-            <label for="style">チェリーを狙っていた？</label>
+            <div class="field-label-row">
+              <label class="cherry-label" for="style">チェリーを狙っていた？</label>
+              <button type="button" id="btnCherryHelp" aria-label="選んでいる機種のチェリーの狙い方を開く" aria-haspopup="dialog">?</button>
+            </div>
             <select id="style">
               <option value="normal">狙っていなかった</option>
               <option value="cherry">狙っていた</option>
@@ -503,6 +524,16 @@
       <button type="button" id="btnMachineHelpClose" aria-label="閉じる">✕</button>
     </div>
     <div class="help-body" id="machineHelpBody"></div>
+  </div>
+</div>
+
+<div id="cherryHelpOverlay">
+  <div class="help-dialog" role="dialog" aria-modal="true" aria-labelledby="cherryHelpTitle">
+    <div class="help-head">
+      <h2 id="cherryHelpTitle">チェリーの狙い方</h2>
+      <button type="button" id="btnCherryHelpClose" aria-label="閉じる">✕</button>
+    </div>
+    <div class="help-body" id="cherryHelpBody"></div>
   </div>
 </div>
 
@@ -947,7 +978,7 @@ function loadEntry(id){
   $("grape").value = e.grape === null ? "" : e.grape;
   if (e.grapeGames !== null && e.grapeGames !== undefined ||
       e.grape !== null || e.diff !== null) $("grapeDetails").open = true;
-  $("diff").value = e.diff === null ? "" : e.diff;
+  $("diff").value = e.diff === null ? "" : String(e.diff).replace("-", "−");
   updateDiffSignBtn();
   $("style").value = e.style;
   syncAllSliders();
@@ -1109,9 +1140,12 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-select-all]"), fun
   el.addEventListener("click", selectAll);
 });
 
-/* 差枚の±ボタン: 空欄で押すと「-」が入ってそのまま数字を打てる。
-   1000と入れた後で押せば -1000、もう一度押せば 1000 に戻る。
-   マイナスの時はボタンが金色になる */
+/* 差枚の±ボタン: 空欄で押すと「−」が入ってそのまま数字を打てる。
+   1000と入れた後で押せば −1000、もう一度押せば 1000 に戻る。
+   マイナスの時はボタンが金色になる。
+   記号は半角ハイフン（-）ではなくマイナス記号（−）を使う。
+   ハイフンは短くて、数字と並ぶと小さく見えてしまうため
+   （読み取り側のparseDiffはどちらも同じマイナスとして読む） */
 function updateDiffSignBtn(){
   var neg = /^\s*[-－−]/.test($("diff").value);
   $("btnDiffSign").className = neg ? "neg" : "";
@@ -1120,8 +1154,8 @@ function updateDiffSignBtn(){
 $("btnDiffSign").addEventListener("click", function(){
   var v = $("diff").value.trim();
   if (/^[-－−]/.test(v)) v = v.replace(/^[-－−]/, "");
-  else if (/^[+＋]/.test(v)) v = "-" + v.replace(/^[+＋]/, "");
-  else v = "-" + v;
+  else if (/^[+＋]/.test(v)) v = "−" + v.replace(/^[+＋]/, "");
+  else v = "−" + v;
   $("diff").value = v;
   updateDiffSignBtn();
   $("diff").focus();
@@ -1129,6 +1163,22 @@ $("btnDiffSign").addEventListener("click", function(){
 });
 $("diff").addEventListener("input", updateDiffSignBtn);
 
+
+/* チェリー狙いの手順は、機種欄横の?（遊び方全体）と
+   チェリー欄横の?（チェリーだけ）の両方で使うので、ここに一本化する */
+function cherryStepsHtml(key){
+  return key === "happy"
+    ? "<li><strong>① 最初に左リールを止めます。</strong>簡易な狙い方は、7の絵柄が枠の中に来るように狙うことです（7を上段に止めるとチェリーを取りこぼします）</li>" +
+      "<li>上級の狙い方は、上にピエロが付いた<strong>⑬番のBARを上段に正確に止める</strong>ことです</li>" +
+      "<li><strong>② 中リールと右リールは、狙う図柄はありません。</strong>適当なところで止めて大丈夫です</li>"
+    : "<li><strong>① 最初に左リールを止めます。</strong>BARが枠の上〜上段に来るように狙います</li>" +
+      "<li><strong>② 中リールと右リールは、狙う図柄はありません。</strong>適当なところで止めて大丈夫です</li>";
+}
+function cherryAimText(key){
+  return key === "happy"
+    ? "左リールは7の絵柄が枠の中に来るように狙います"
+    : "左リールはBARが枠の上〜上段に来るように狙います";
+}
 
 /* 機種欄横の? : 選んでいる機種の遊び方だけを出す専用説明。
    他の機種の分は出さず、機種を変えたら中身もその機種に変わる。 */
@@ -1138,16 +1188,8 @@ function renderMachineHelp(){
   $("machineHelpTitle").textContent = m.name + "の遊び方";
   $("btnMachineHelp").setAttribute("aria-label", m.name + "の遊び方を開く");
 
-  var cherrySteps = key === "happy"
-    ? "<li><strong>① 最初に左リールを止めます。</strong>簡易な狙い方は、7の絵柄が枠の中に来るように狙うことです（7を上段に止めるとチェリーを取りこぼします）</li>" +
-      "<li>上級の狙い方は、上にピエロが付いた<strong>⑬番のBARを上段に正確に止める</strong>ことです</li>" +
-      "<li><strong>② 中リールと右リールは、狙う図柄はありません。</strong>適当なところで止めて大丈夫です</li>"
-    : "<li><strong>① 最初に左リールを止めます。</strong>BARが枠の上〜上段に来るように狙います</li>" +
-      "<li><strong>② 中リールと右リールは、狙う図柄はありません。</strong>適当なところで止めて大丈夫です</li>";
-
-  var cherryAim = key === "happy"
-    ? "左リールは7の絵柄が枠の中に来るように狙います"
-    : "左リールはBARが枠の上〜上段に来るように狙います";
+  var cherrySteps = cherryStepsHtml(key);
+  var cherryAim = cherryAimText(key);
 
   var reverseNote = "";
   var reverseSteps;
@@ -1216,7 +1258,8 @@ function renderMachineHelp(){
 function syncOverlayLock(){
   var anyOpen = $("helpOverlay").className === "open" ||
     $("grapeHelpOverlay").className === "open" ||
-    $("machineHelpOverlay").className === "open";
+    $("machineHelpOverlay").className === "open" ||
+    $("cherryHelpOverlay").className === "open";
   document.documentElement.className = anyOpen ? "overlay-open" : "";
 }
 function focusNoScroll(el){
@@ -1237,6 +1280,44 @@ $("btnMachineHelp").addEventListener("click", openMachineHelp);
 $("btnMachineHelpClose").addEventListener("click", closeMachineHelp);
 $("machineHelpOverlay").addEventListener("click", function(ev){
   if (ev.target === $("machineHelpOverlay")) closeMachineHelp();
+});
+
+/* チェリー欄横の? : 選んでいる機種のチェリー狙いだけを出す。
+   逆押しまで含めた遊び方全体は機種欄横の?にあるので、ここでは
+   狙い方と「狙っていた／狙っていなかった」の選び方だけに絞る。 */
+function renderCherryHelp(){
+  var key = $("machine").value;
+  var m = DATA[key];
+  /* 見出しは短い機種名で1行に収める（正式名はaria-label側に残す） */
+  $("cherryHelpTitle").textContent = m.short + "のチェリー狙い";
+  $("btnCherryHelp").setAttribute("aria-label", m.name + "のチェリーの狙い方を開く");
+  $("cherryHelpBody").innerHTML =
+    "<p>チェリーは左リールで決まります。左リールだけ狙って止めれば、チェリー（2枚）と、チェリーと同時に当たったボーナスを取りこぼしません。</p>" +
+    "<ul>" + cherryStepsHtml(key) + "</ul>" +
+    "<h3>「チェリーを狙っていた？」の選び方</h3>" +
+    "<ul>" +
+    "<li>上の打ち方で打っていたら「<strong>狙っていた</strong>」</li>" +
+    "<li>狙わずに打っていたら「<strong>狙っていなかった</strong>」。前の人の打ち方が分からない時も、そのままで大丈夫です</li>" +
+    "</ul>" +
+    "<p>差枚を入れる時に選びます。チェリーで出た枚数の分を、差枚から差し引くために使います。</p>" +
+    "<p>この打ち方ではベル・ピエロは狙えないので、成立していてもこぼれます。ベル・ピエロも拾う逆押しの手順は、機種欄の横の?にあります。</p>";
+  $("cherryHelpBody").scrollTop = 0;
+}
+function openCherryHelp(){
+  renderCherryHelp();
+  $("cherryHelpOverlay").className = "open";
+  syncOverlayLock();
+  focusNoScroll($("btnCherryHelpClose"));
+}
+function closeCherryHelp(){
+  $("cherryHelpOverlay").className = "";
+  syncOverlayLock();
+  focusNoScroll($("btnCherryHelp"));
+}
+$("btnCherryHelp").addEventListener("click", openCherryHelp);
+$("btnCherryHelpClose").addEventListener("click", closeCherryHelp);
+$("cherryHelpOverlay").addEventListener("click", function(ev){
+  if (ev.target === $("cherryHelpOverlay")) closeCherryHelp();
 });
 
 /* 右上の?タブ: 使い方／計算の仕方 の2ページ。
@@ -1375,6 +1456,10 @@ $("helpOverlay").addEventListener("click", function(ev){
 document.addEventListener("keydown", function(ev){
   if ($("machineHelpOverlay").className === "open"){
     if (ev.key === "Escape") closeMachineHelp();
+    return;
+  }
+  if ($("cherryHelpOverlay").className === "open"){
+    if (ev.key === "Escape") closeCherryHelp();
     return;
   }
   if ($("grapeHelpOverlay").className === "open"){
