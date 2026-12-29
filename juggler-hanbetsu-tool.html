@@ -574,7 +574,7 @@
         <h3 class="help-section">入力の仕方</h3>
         <ul>
           <li>機種・台番号を選び、<strong>総回転数・BIG・REG</strong>を入れて「判別する」</li>
-          <li>数字はスライダーで大まかに合わせ、数字の両脇の<strong>−／＋ボタン</strong>で微調整できます。タップで1ずつ動き、<strong>長押しすると押している間ずっと増減し続けます</strong>（長く押すほど速くなります）。指を離すかボタンからずらすと止まります。数字欄をタップすると中身が全部選択されるので、そのまま打てば上書きできます</li>
+          <li>数字はスライダーで大まかに合わせ、数字の両脇の<strong>−／＋ボタン</strong>で微調整できます。タップで1ずつ動き、<strong>長押しすると押している間ずっと増減し続けます</strong>（長く押すほど速くなります）。指を離すかボタンからずらすと止まります。万一止まらない時は、もう一度そのボタンをタップするか、数字欄を触ると止まります。数字欄をタップすると中身が全部選択されるので、そのまま打てば上書きできます</li>
           <li>台を比べる時は「履歴に入れる」でランキングに並びます</li>
           <li>同じ機種・同じ台番号は、新しい数字で上書きします</li>
           <li><strong>1,000回転未満</strong>は「まだ判断できません」。数字は参考表示です</li>
@@ -1155,7 +1155,9 @@ SLIDER_PAIRS.forEach(function(pair){
    増える（BIG・REGは1ずつのまま速くなるだけ）。
    空欄は0として扱い、0より下にはならない。上限は付けない
    （スライダーの上限を超える台もあるため）。
-   指を離すか、ボタンからずらすと止まる */
+   指を離すか、ボタンからずらすと止まる。「離した」合図が届き損ねても、
+   もう一度タップする・別の場所を触る・数字を打ち直す、のどれかで
+   必ず止まるようにしてある（押しっぱなしで数字が減り続けるのを防ぐ） */
 function stepOnce(btn, amount){
   var el = $(btn.getAttribute("data-step-target"));
   var v = parseFloat(el.value);
@@ -1179,24 +1181,36 @@ function stepTiers(btn){
   if (max >= 1000) return [1, 2, 5, 10, 25];
   return [1];
 }
+/* どの−／＋が動いていても、画面の別の場所を触ったり数字を打ち直したり
+   したら全部止めるための登録簿（下のstopAllStepsで使う） */
+var stepStoppers = [];
 Array.prototype.forEach.call(document.querySelectorAll(".step-btn"), function(btn){
   var dir = Number(btn.getAttribute("data-step"));
   var tiers = stepTiers(btn);
   var delayTimer = null, repeatTimer = null, repeatStart = 0;
   var activeId = null, suppressClick = false, suppressTimer = null;
+  /* 世代番号。止めるたびに進めるので、止めたはずの繰り返しが
+     どこかに残っていても、古い世代のものは次で必ず止まる */
+  var pressToken = 0;
+  /* 繰り返しが最後に書いた数字。欄の数字がこれと違っていたら、
+     自分で打ち直した・スライダーを動かしたということなので止める
+     （打ち直しても勝手に減り続ける、を防ぐ） */
+  var lastValue = null;
 
   function stopRepeat(){
+    pressToken++;
     if (delayTimer) clearTimeout(delayTimer);
     if (repeatTimer) clearTimeout(repeatTimer);
     delayTimer = repeatTimer = null;
     btn.classList.remove("holding");
   }
-  function endPress(){
-    if (activeId !== null){
-      try { btn.releasePointerCapture(activeId); } catch (e) {}
-    }
+  function endPress(keepSuppress){
     activeId = null;
     stopRepeat();
+    /* 「離した」合図が来ていない止め方（もう一度タップ・別の場所を触る等）
+       では、後から遅れて来るclickでもう1つ動かないよう、clickの抑制を
+       残したままにする。次のタップはpointerdownで動くので困らない */
+    if (keepSuppress) return;
     /* 指を離した直後に来るclickを飲み込んだら、少し置いて解除する
        （キーボードのEnter／Spaceで押した時のclickはそのまま効かせる）。
        連打の途中で前のタップの解除タイマーが今の押下の抑制を
@@ -1207,40 +1221,55 @@ Array.prototype.forEach.call(document.querySelectorAll(".step-btn"), function(bt
       suppressClick = false; suppressTimer = null;
     }, 350);
   }
-  function tick(){
+  function tick(myToken){
+    if (myToken !== pressToken || activeId === null) return;
     var held = Date.now() - repeatStart;
     /* 念のための上限。10秒押し続けても届かない数字はないので、
        指を離した合図が万一届かなくても、ここで必ず止まる */
     if (held > 10000){ stopRepeat(); return; }
+    /* 数字が自分で打ち直されていたら、繰り返しはもう止める。
+       打ち直した数字を勝手に減らし続けないため */
+    var el = $(btn.getAttribute("data-step-target"));
+    if (lastValue !== null && String(el.value).trim() !== lastValue){
+      endPress(true); return;
+    }
     var tier = held < 600 ? 0 : held < 1200 ? 1 : held < 2000 ? 2 :
                held < 3200 ? 3 : 4;
     if (tier > tiers.length - 1) tier = tiers.length - 1;
     var v = stepOnce(btn, dir * tiers[tier]);
+    lastValue = String(v);
     /* −で0まで来たら、それ以上減らないので繰り返しも金色表示も止める
        （押したまま0に張り付いて「押しっぱなし」に見えるのを防ぐ） */
     if (dir < 0 && v <= 0){ stopRepeat(); return; }
     /* 間隔は110msから始めて、押しているほど短く（最短35ms） */
-    repeatTimer = setTimeout(tick, Math.max(35, 110 - held * 0.05));
+    repeatTimer = setTimeout(function(){ tick(myToken); },
+      Math.max(35, 110 - held * 0.05));
   }
   btn.addEventListener("pointerdown", function(ev){
     if (ev.button !== undefined && ev.button > 0) return;
-    /* 前の押下の「離した」合図が届き損ねて押下中のまま残っていたら、
-       ここで打ち切って新しい押下として扱う。そうしないと、繰り返しが
-       止まらないうえに次のタップも無視されて固まってしまう */
-    if (activeId !== null) endPress();
     ev.preventDefault();
+    /* 押下中のまま新しい押下が来た＝前の「離した」合図が届いていない。
+       その時は新しい繰り返しを始めず、止めるだけにする
+       （止まらない時は、もう一度そのボタンをタップすれば止まる） */
+    if (activeId !== null){ endPress(true); return; }
     activeId = ev.pointerId;
     if (suppressTimer) { clearTimeout(suppressTimer); suppressTimer = null; }
     suppressClick = true;
-    stepOnce(btn, dir);
+    lastValue = String(stepOnce(btn, dir));
+    var myToken = ++pressToken;
     delayTimer = setTimeout(function(){
+      if (myToken !== pressToken || activeId === null) return;
+      delayTimer = null;
       btn.classList.add("holding");
       repeatStart = Date.now();
-      tick();
+      tick(myToken);
     }, 320);
-    try { btn.setPointerCapture(ev.pointerId); } catch (e) {}
+    /* setPointerCapture（指をつかむ指定）は使わない。iPhoneのブラウザでは
+       つかんだまま「離した」合図が届かなくなることがあり、それが
+       押しっぱなしの原因になるため。離した合図は下のwindow側で
+       画面全体から拾う */
   });
-  btn.addEventListener("pointermove", function(ev){
+  window.addEventListener("pointermove", function(ev){
     if (ev.pointerId !== activeId) return;
     if (!delayTimer && !repeatTimer) return;
     /* 指がボタンから外れたら止める（行き過ぎた時の逃げ道）。
@@ -1254,9 +1283,6 @@ Array.prototype.forEach.call(document.querySelectorAll(".step-btn"), function(bt
     if (ev.pointerId === activeId) endPress();
   });
   btn.addEventListener("pointercancel", function(ev){
-    if (ev.pointerId === activeId) endPress();
-  });
-  btn.addEventListener("lostpointercapture", function(ev){
     if (ev.pointerId === activeId) endPress();
   });
   /* 指を離した合図はボタン以外でも拾う。連打で指がボタンの外へ
@@ -1276,17 +1302,40 @@ Array.prototype.forEach.call(document.querySelectorAll(".step-btn"), function(bt
     if (activeId !== null && ev.touches.length === 0) endPress();
   }, { passive: true });
   window.addEventListener("blur", function(){
-    if (activeId !== null) endPress();
+    if (activeId !== null) endPress(true);
   });
   document.addEventListener("visibilitychange", function(){
-    if (document.hidden && activeId !== null) endPress();
+    if (document.hidden && activeId !== null) endPress(true);
   });
   btn.addEventListener("contextmenu", function(ev){ ev.preventDefault(); });
   btn.addEventListener("click", function(){
     if (suppressClick) { suppressClick = false; return; }
     stepOnce(btn, dir);
   });
+  stepStoppers.push({ btn: btn, stop: function(){
+    if (activeId !== null || delayTimer || repeatTimer) endPress(true);
+  }});
 });
+
+/* 別の場所を触る・数字欄に触る・数字を打ち直す・スライダーを動かす、
+   のどれでも動いている繰り返しを全部止める。指を離した合図が
+   届き損ねて押しっぱなしになっていても、次の操作で必ず止まる */
+function stopAllSteps(exceptBtn){
+  stepStoppers.forEach(function(s){ if (s.btn !== exceptBtn) s.stop(); });
+}
+function stepBtnOf(ev){
+  var t = ev.target;
+  return (t && t.closest) ? t.closest(".step-btn") : null;
+}
+document.addEventListener("pointerdown", function(ev){
+  stopAllSteps(stepBtnOf(ev));
+}, true);
+document.addEventListener("touchstart", function(ev){
+  stopAllSteps(stepBtnOf(ev));
+}, true);
+document.addEventListener("focusin", function(){ stopAllSteps(null); }, true);
+document.addEventListener("input", function(){ stopAllSteps(null); }, true);
+window.addEventListener("pagehide", function(){ stopAllSteps(null); });
 
 /* 数字欄をタップしたら中身を全部選択する。18の右に19と打って1819に
    なる事故を防ぎ、そのまま打てば上書きできる。focus直後はブラウザが
