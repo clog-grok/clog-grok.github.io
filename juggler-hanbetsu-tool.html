@@ -48,9 +48,17 @@
     background:var(--panel2);color:var(--text);font-size:1.25rem;font-weight:800;line-height:1;padding:0}
   #btnDiffSign.neg{color:var(--gold);border-color:var(--gold)}
   #btnDiffSign:active{color:var(--gold);border-color:var(--gold)}
-  .slider-row{display:grid;grid-template-columns:4.4rem 1fr 4.8rem;align-items:center;gap:8px;margin-top:6px}
+  .slider-row{display:grid;grid-template-columns:4rem 1fr auto;align-items:center;gap:7px;margin-top:6px}
   .slider-row label{margin:0;font-size:.92rem;color:var(--text)}
-  .slider-row input[type="number"]{font-size:1.2rem;font-weight:700;text-align:center;padding:6px 2px}
+  .slider-row input[type="number"],.slider-row input[type="text"]{font-size:1.2rem;font-weight:700;text-align:center;padding:6px 2px}
+  .slider-row>input[type="text"]{width:100%}
+  /* −／＋ボタン: スライダーで大まかに合わせた後、1ずつ微調整する。
+     数字欄の両脇に置き、テンテンと押すだけで増減できる */
+  .stepper{display:flex;gap:4px;align-items:stretch}
+  .stepper input[type="text"]{width:4.3rem;flex:none}
+  .step-btn{flex:none;width:38px;min-height:44px;border-radius:10px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--text);font-size:1.3rem;font-weight:800;line-height:1;padding:0}
+  .step-btn:active{color:var(--gold);border-color:var(--gold)}
   .slider-row.grape-slider{grid-template-columns:6rem 1fr 4.3rem}
   input[type="range"]{width:100%;margin:0;accent-color:var(--gold);min-height:44px}
   /* リセットは機種ラベルの右に置く（右上の?タブとは離れ、行は増やさない） */
@@ -171,7 +179,9 @@
     .hist-possibility .p{font-size:1.35rem}
     .facts{grid-template-columns:repeat(2,1fr)}
     .row-machine{grid-template-columns:1.45fr .8fr}
-    .slider-row{grid-template-columns:3.9rem 1fr 4.3rem}
+    .slider-row{grid-template-columns:3.7rem 1fr auto;gap:5px}
+    .stepper input[type="text"]{width:3.7rem}
+    .step-btn{width:34px}
     .bar-row{grid-template-columns:3.4rem 1fr 4.4rem;gap:8px;font-size:1rem}
     .bar-track{height:27px}
   }
@@ -331,24 +341,36 @@
       </div>
       <div class="tai">
         <label for="tai">台番号</label>
-        <input type="text" id="tai" inputmode="numeric" placeholder="例 123" autocomplete="off">
+        <input type="text" id="tai" inputmode="numeric" pattern="[0-9]*" placeholder="例 123" autocomplete="off" data-select-all>
       </div>
     </div>
 
     <div class="slider-row">
       <label for="games">総回転数</label>
       <input type="range" id="gamesRange" min="0" max="10000" step="10" value="0" aria-label="総回転数スライダー">
-      <input type="number" id="games" inputmode="numeric" min="0" placeholder="0">
+      <div class="stepper">
+        <button type="button" class="step-btn" data-step-target="games" data-step="-1" aria-label="総回転数を1減らす">−</button>
+        <input type="text" id="games" inputmode="numeric" pattern="[0-9]*" placeholder="0" autocomplete="off" data-select-all>
+        <button type="button" class="step-btn" data-step-target="games" data-step="1" aria-label="総回転数を1増やす">＋</button>
+      </div>
     </div>
     <div class="slider-row">
       <label for="big">BIG</label>
       <input type="range" id="bigRange" min="0" max="60" step="1" value="0" aria-label="BIGスライダー">
-      <input type="number" id="big" inputmode="numeric" min="0" placeholder="0">
+      <div class="stepper">
+        <button type="button" class="step-btn" data-step-target="big" data-step="-1" aria-label="BIGを1減らす">−</button>
+        <input type="text" id="big" inputmode="numeric" pattern="[0-9]*" placeholder="0" autocomplete="off" data-select-all>
+        <button type="button" class="step-btn" data-step-target="big" data-step="1" aria-label="BIGを1増やす">＋</button>
+      </div>
     </div>
     <div class="slider-row">
       <label for="reg">REG</label>
       <input type="range" id="regRange" min="0" max="60" step="1" value="0" aria-label="REGスライダー">
-      <input type="number" id="reg" inputmode="numeric" min="0" placeholder="0">
+      <div class="stepper">
+        <button type="button" class="step-btn" data-step-target="reg" data-step="-1" aria-label="REGを1減らす">−</button>
+        <input type="text" id="reg" inputmode="numeric" pattern="[0-9]*" placeholder="0" autocomplete="off" data-select-all>
+        <button type="button" class="step-btn" data-step-target="reg" data-step="1" aria-label="REGを1増やす">＋</button>
+      </div>
     </div>
 
     <details id="grapeDetails">
@@ -357,19 +379,19 @@
         <div class="slider-row grape-slider">
           <label for="grapeGames">区間の回転数</label>
           <input type="range" id="grapeGamesRange" min="0" max="2000" step="10" value="0" aria-label="区間の回転数スライダー">
-          <input type="number" id="grapeGames" inputmode="numeric" min="0" placeholder="例300回転">
+          <input type="text" id="grapeGames" inputmode="numeric" pattern="[0-9]*" placeholder="例300回転" autocomplete="off" data-select-all>
         </div>
         <div class="slider-row grape-slider">
           <label for="grape">ブドウ回数</label>
           <input type="range" id="grapeRange" min="0" max="400" step="1" value="0" aria-label="ブドウ回数スライダー">
-          <input type="number" id="grape" inputmode="numeric" min="0" placeholder="例52回">
+          <input type="text" id="grape" inputmode="numeric" pattern="[0-9]*" placeholder="例52回" autocomplete="off" data-select-all>
         </div>
         <div class="row2" style="margin-top:8px">
           <div>
             <label for="diff">差枚数</label>
             <div class="diff-row">
               <button type="button" id="btnDiffSign" aria-label="差枚のプラス・マイナスを切り替える" aria-pressed="false">±</button>
-              <input type="text" id="diff" inputmode="numeric" placeholder="例 500 / -1000" autocomplete="off">
+              <input type="text" id="diff" inputmode="numeric" placeholder="例 500 / -1000" autocomplete="off" data-select-all>
             </div>
           </div>
           <div>
@@ -489,6 +511,7 @@
         <h3 class="help-section">入力の仕方</h3>
         <ul>
           <li>機種・台番号を選び、<strong>総回転数・BIG・REG</strong>を入れて「判別する」</li>
+          <li>数字はスライダーで大まかに合わせ、数字の両脇の<strong>−／＋ボタン</strong>で1ずつ微調整できます。数字欄をタップすると中身が全部選択されるので、そのまま打てば上書きできます</li>
           <li>台を比べる時は「履歴に入れる」でランキングに並びます</li>
           <li>同じ機種・同じ台番号は、新しい数字で上書きします</li>
           <li><strong>1,000回転未満</strong>は「まだ判断できません」。数字は参考表示です</li>
@@ -1049,6 +1072,35 @@ function syncAllSliders(){
 SLIDER_PAIRS.forEach(function(pair){
   $(pair[1]).addEventListener("input", function(){ $(pair[0]).value = $(pair[1]).value; });
   $(pair[0]).addEventListener("input", function(){ syncSliderFromNumber(pair[0], pair[1]); });
+});
+
+/* −／＋ボタン: 押すたびに1ずつ増減し、スライダーも一緒に動く。
+   空欄は0として扱い、0より下にはならない。上限は付けない
+   （スライダーの上限を超える台もあるため） */
+Array.prototype.forEach.call(document.querySelectorAll(".step-btn"), function(btn){
+  btn.addEventListener("click", function(){
+    var el = $(btn.getAttribute("data-step-target"));
+    var v = parseFloat(el.value);
+    if (isNaN(v)) v = 0;
+    v += Number(btn.getAttribute("data-step"));
+    if (v < 0) v = 0;
+    el.value = v;
+    SLIDER_PAIRS.forEach(function(pair){
+      if (pair[0] === el.id) syncSliderFromNumber(pair[0], pair[1]);
+    });
+  });
+});
+
+/* 数字欄をタップしたら中身を全部選択する。18の右に19と打って1819に
+   なる事故を防ぎ、そのまま打てば上書きできる。focus直後はブラウザが
+   カーソル位置を後から置くことがあるので、clickでも選び直す */
+Array.prototype.forEach.call(document.querySelectorAll("[data-select-all]"), function(el){
+  function selectAll(){
+    if (!el.value) return;
+    try { el.select(); el.setSelectionRange(0, el.value.length); } catch (e) {}
+  }
+  el.addEventListener("focus", selectAll);
+  el.addEventListener("click", selectAll);
 });
 
 /* 差枚の±ボタン: 空欄で押すと「-」が入ってそのまま数字を打てる。
