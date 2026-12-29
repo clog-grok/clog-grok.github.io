@@ -1166,6 +1166,7 @@ function stepOnce(btn, amount){
   SLIDER_PAIRS.forEach(function(pair){
     if (pair[0] === el.id) syncSliderFromNumber(pair[0], pair[1]);
   });
+  return v;
 }
 /* 長押しで1回に動く量の段階。スライダーの上限が大きい欄ほど大きく跳ぶ */
 function stepTiers(btn){
@@ -1191,6 +1192,9 @@ Array.prototype.forEach.call(document.querySelectorAll(".step-btn"), function(bt
     btn.classList.remove("holding");
   }
   function endPress(){
+    if (activeId !== null){
+      try { btn.releasePointerCapture(activeId); } catch (e) {}
+    }
     activeId = null;
     stopRepeat();
     /* 指を離した直後に来るclickを飲み込んだら、少し置いて解除する
@@ -1205,16 +1209,25 @@ Array.prototype.forEach.call(document.querySelectorAll(".step-btn"), function(bt
   }
   function tick(){
     var held = Date.now() - repeatStart;
+    /* 念のための上限。10秒押し続けても届かない数字はないので、
+       指を離した合図が万一届かなくても、ここで必ず止まる */
+    if (held > 10000){ stopRepeat(); return; }
     var tier = held < 600 ? 0 : held < 1200 ? 1 : held < 2000 ? 2 :
                held < 3200 ? 3 : 4;
     if (tier > tiers.length - 1) tier = tiers.length - 1;
-    stepOnce(btn, dir * tiers[tier]);
+    var v = stepOnce(btn, dir * tiers[tier]);
+    /* −で0まで来たら、それ以上減らないので繰り返しも金色表示も止める
+       （押したまま0に張り付いて「押しっぱなし」に見えるのを防ぐ） */
+    if (dir < 0 && v <= 0){ stopRepeat(); return; }
     /* 間隔は110msから始めて、押しているほど短く（最短35ms） */
     repeatTimer = setTimeout(tick, Math.max(35, 110 - held * 0.05));
   }
   btn.addEventListener("pointerdown", function(ev){
-    if (activeId !== null) return;
     if (ev.button !== undefined && ev.button > 0) return;
+    /* 前の押下の「離した」合図が届き損ねて押下中のまま残っていたら、
+       ここで打ち切って新しい押下として扱う。そうしないと、繰り返しが
+       止まらないうえに次のタップも無視されて固まってしまう */
+    if (activeId !== null) endPress();
     ev.preventDefault();
     activeId = ev.pointerId;
     if (suppressTimer) { clearTimeout(suppressTimer); suppressTimer = null; }
@@ -1245,6 +1258,28 @@ Array.prototype.forEach.call(document.querySelectorAll(".step-btn"), function(bt
   });
   btn.addEventListener("lostpointercapture", function(ev){
     if (ev.pointerId === activeId) endPress();
+  });
+  /* 指を離した合図はボタン以外でも拾う。連打で指がボタンの外へ
+     ずれたまま離れたり、通話画面や通知に割り込まれたりすると、
+     ボタン宛ての合図が届かず、長押しの繰り返しだけが残って
+     「押しっぱなし」になることがあるため */
+  window.addEventListener("pointerup", function(ev){
+    if (activeId !== null && ev.pointerId === activeId) endPress();
+  });
+  window.addEventListener("pointercancel", function(ev){
+    if (activeId !== null && ev.pointerId === activeId) endPress();
+  });
+  window.addEventListener("touchend", function(ev){
+    if (activeId !== null && ev.touches.length === 0) endPress();
+  }, { passive: true });
+  window.addEventListener("touchcancel", function(ev){
+    if (activeId !== null && ev.touches.length === 0) endPress();
+  }, { passive: true });
+  window.addEventListener("blur", function(){
+    if (activeId !== null) endPress();
+  });
+  document.addEventListener("visibilitychange", function(){
+    if (document.hidden && activeId !== null) endPress();
   });
   btn.addEventListener("contextmenu", function(ev){ ev.preventDefault(); });
   btn.addEventListener("click", function(){
