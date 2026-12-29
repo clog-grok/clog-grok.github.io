@@ -40,6 +40,14 @@
   }
   select:focus,input:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:transparent}
   .tai input{font-size:1.35rem;font-weight:700;text-align:center}
+  /* 差枚はマイナスも入れる欄。スマホの数字キーボードにはマイナス記号が
+     ないので、左の±ボタンで符号を切り替えて -1000 と入れられるようにする */
+  .diff-row{display:flex;gap:6px;align-items:stretch}
+  .diff-row input{flex:1;min-width:0}
+  #btnDiffSign{flex:none;width:48px;border-radius:10px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--text);font-size:1.25rem;font-weight:800;line-height:1;padding:0}
+  #btnDiffSign.neg{color:var(--gold);border-color:var(--gold)}
+  #btnDiffSign:active{color:var(--gold);border-color:var(--gold)}
   .slider-row{display:grid;grid-template-columns:4.4rem 1fr 4.8rem;align-items:center;gap:8px;margin-top:6px}
   .slider-row label{margin:0;font-size:.92rem;color:var(--text)}
   .slider-row input[type="number"]{font-size:1.2rem;font-weight:700;text-align:center;padding:6px 2px}
@@ -359,7 +367,10 @@
         <div class="row2" style="margin-top:8px">
           <div>
             <label for="diff">差枚数</label>
-            <input type="number" id="diff" inputmode="numeric" placeholder="例 +500 / -300">
+            <div class="diff-row">
+              <button type="button" id="btnDiffSign" aria-label="差枚のプラス・マイナスを切り替える" aria-pressed="false">±</button>
+              <input type="text" id="diff" inputmode="numeric" placeholder="例 500 / -1000" autocomplete="off">
+            </div>
           </div>
           <div>
             <label for="style">チェリーを狙っていた？</label>
@@ -672,6 +683,18 @@ function estimateGrape(entry){
   return Math.max(0, Math.round(remaining / 8));
 }
 
+/* 差枚は -1000 のように符号付きで入れる。全角の数字・記号やカンマが
+   混ざっても読めるようにそろえてから数値にする */
+function parseDiff(str){
+  var s = str.replace(/[０-９]/g, function(c){
+      return String.fromCharCode(c.charCodeAt(0) - 0xFEE0);
+    })
+    .replace(/[－−–—]/g, "-")
+    .replace(/＋/g, "+")
+    .replace(/[,，\s]/g, "");
+  return parseFloat(s);
+}
+
 function readInputs(){
   var games = parseFloat($("games").value);
   var big = parseFloat($("big").value);
@@ -687,7 +710,7 @@ function readInputs(){
     reg: isNaN(reg) ? 0 : reg,
     grapeGames: grapeGamesStr === "" ? null : parseFloat(grapeGamesStr),
     grape: grapeStr === "" ? null : parseFloat(grapeStr),
-    diff: diffStr === "" ? null : parseFloat(diffStr),
+    diff: diffStr === "" ? null : parseDiff(diffStr),
     style: $("style").value
   };
 }
@@ -896,6 +919,7 @@ function loadEntry(id){
   if (e.grapeGames !== null && e.grapeGames !== undefined ||
       e.grape !== null || e.diff !== null) $("grapeDetails").open = true;
   $("diff").value = e.diff === null ? "" : e.diff;
+  updateDiffSignBtn();
   $("style").value = e.style;
   syncAllSliders();
   updateTables();
@@ -929,6 +953,7 @@ $("btnReset").addEventListener("click", function(){
   $("machine").selectedIndex = 0;
   $("tai").value = ""; $("games").value = ""; $("big").value = ""; $("reg").value = "";
   $("grapeGames").value = ""; $("grape").value = ""; $("diff").value = "";
+  updateDiffSignBtn();
   $("style").value = "normal";
   $("grapeDetails").open = false;
   syncAllSliders();
@@ -982,6 +1007,7 @@ $("btnAdd").addEventListener("click", function(){
   /* 次の台をすぐ入れられるよう数字だけ空にする（機種はそのまま） */
   $("tai").value = ""; $("games").value = ""; $("big").value = ""; $("reg").value = "";
   $("grapeGames").value = ""; $("grape").value = ""; $("diff").value = "";
+  updateDiffSignBtn();
   syncAllSliders();
   $("tai").focus();
 });
@@ -1024,6 +1050,26 @@ SLIDER_PAIRS.forEach(function(pair){
   $(pair[1]).addEventListener("input", function(){ $(pair[0]).value = $(pair[1]).value; });
   $(pair[0]).addEventListener("input", function(){ syncSliderFromNumber(pair[0], pair[1]); });
 });
+
+/* 差枚の±ボタン: 空欄で押すと「-」が入ってそのまま数字を打てる。
+   1000と入れた後で押せば -1000、もう一度押せば 1000 に戻る。
+   マイナスの時はボタンが金色になる */
+function updateDiffSignBtn(){
+  var neg = /^\s*[-－−]/.test($("diff").value);
+  $("btnDiffSign").className = neg ? "neg" : "";
+  $("btnDiffSign").setAttribute("aria-pressed", neg ? "true" : "false");
+}
+$("btnDiffSign").addEventListener("click", function(){
+  var v = $("diff").value.trim();
+  if (/^[-－−]/.test(v)) v = v.replace(/^[-－−]/, "");
+  else if (/^[+＋]/.test(v)) v = "-" + v.replace(/^[+＋]/, "");
+  else v = "-" + v;
+  $("diff").value = v;
+  updateDiffSignBtn();
+  $("diff").focus();
+  try { $("diff").setSelectionRange(v.length, v.length); } catch (e) {}
+});
+$("diff").addEventListener("input", updateDiffSignBtn);
 
 
 /* 機種欄横の? : 選んでいる機種の遊び方だけを出す専用説明。
