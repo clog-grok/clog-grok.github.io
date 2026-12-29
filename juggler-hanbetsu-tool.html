@@ -79,11 +79,20 @@
   /* −／＋ボタン: スライダーで大まかに合わせた後、1ずつ微調整する。
      数字欄の両脇に置き、テンテンと押すだけで増減できる */
   .stepper{display:flex;gap:4px;align-items:stretch}
-  .stepper input[type="text"]{width:4.3rem;flex:none}
+  .stepper input[type="text"]{width:4.3rem;flex:none;font-variant-numeric:tabular-nums}
+  /* 10000のような5桁は、そのままだと右端の0が欄からはみ出して
+     見えなくなる。桁数が増えたら数字自体を少し縮めて、全体が
+     欄の中に収まるようにする（JSが桁数でクラスを付け外しする） */
+  .stepper input.fit-5{font-size:1rem;letter-spacing:-.02em}
+  .stepper input.fit-6{font-size:.88rem;letter-spacing:-.03em}
   .step-btn{flex:none;width:38px;min-height:44px;border-radius:10px;border:1px solid var(--line);
     background:var(--panel2);color:var(--text);font-size:1.3rem;font-weight:800;line-height:1;padding:0}
   .step-btn:active{color:var(--gold);border-color:var(--gold)}
-  .slider-row.grape-slider{grid-template-columns:6rem 1fr 4.3rem}
+  /* ブドウの2行も総回転数などと同じ−／＋付きにする。ラベルが
+     「区間の回転数」と長い分だけラベル欄を広くし、文字は少し小さくして
+     スライダーの幅を残す */
+  .slider-row.grape-slider{grid-template-columns:5.4rem 1fr auto}
+  .slider-row.grape-slider label{font-size:.88rem;white-space:nowrap}
   input[type="range"]{width:100%;margin:0;accent-color:var(--gold);min-height:44px}
   /* リセットは機種ラベルの右に置く（右上の?タブとは離れ、行は増やさない） */
   .machine-label-row{display:flex;align-items:center;gap:8px;min-height:30px;margin:0 0 4px}
@@ -111,7 +120,7 @@
     border:1px solid var(--line);background:var(--panel);color:var(--sub);
     font-size:.95rem;font-weight:800;line-height:1;padding:0}
   #btnGrapeHelp:active{color:var(--gold);border-color:var(--gold)}
-  #grapeGames::placeholder,#grape::placeholder{font-size:.8rem}
+  #grapeGames::placeholder,#grape::placeholder{font-size:.74rem}
   details .inner{padding:4px 0 8px}
   .note{font-size:.82rem;color:var(--sub);margin:6px 0 0}
   .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
@@ -204,8 +213,12 @@
     .facts{grid-template-columns:repeat(2,1fr)}
     .row-machine{grid-template-columns:1.45fr .8fr}
     .slider-row{grid-template-columns:3.7rem 1fr auto;gap:5px}
-    .stepper input[type="text"]{width:3.7rem}
-    .step-btn{width:34px}
+    /* 狭い画面でも数字欄はあまり細くしない（10000の右端が切れるため）。
+       代わりに−／＋ボタンとラベル側を詰める */
+    .stepper input[type="text"]{width:4.05rem}
+    .step-btn{width:33px}
+    .slider-row.grape-slider{grid-template-columns:5rem 1fr auto}
+    .slider-row.grape-slider label{font-size:.82rem}
     .bar-row{grid-template-columns:3.4rem 1fr 4.4rem;gap:8px;font-size:1rem}
     .bar-track{height:27px}
   }
@@ -402,13 +415,21 @@
       <div class="inner">
         <div class="slider-row grape-slider">
           <label for="grapeGames">区間の回転数</label>
-          <input type="range" id="grapeGamesRange" min="0" max="2000" step="10" value="0" aria-label="区間の回転数スライダー">
-          <input type="text" id="grapeGames" inputmode="numeric" pattern="[0-9]*" placeholder="例300回転" autocomplete="off" data-select-all>
+          <input type="range" id="grapeGamesRange" min="0" max="10000" step="10" value="0" aria-label="区間の回転数スライダー">
+          <div class="stepper">
+            <button type="button" class="step-btn" data-step-target="grapeGames" data-step="-1" aria-label="区間の回転数を1減らす">−</button>
+            <input type="text" id="grapeGames" inputmode="numeric" pattern="[0-9]*" placeholder="例300回転" autocomplete="off" data-select-all>
+            <button type="button" class="step-btn" data-step-target="grapeGames" data-step="1" aria-label="区間の回転数を1増やす">＋</button>
+          </div>
         </div>
         <div class="slider-row grape-slider">
           <label for="grape">ブドウ回数</label>
-          <input type="range" id="grapeRange" min="0" max="400" step="1" value="0" aria-label="ブドウ回数スライダー">
-          <input type="text" id="grape" inputmode="numeric" pattern="[0-9]*" placeholder="例52回" autocomplete="off" data-select-all>
+          <input type="range" id="grapeRange" min="0" max="2000" step="1" value="0" aria-label="ブドウ回数スライダー">
+          <div class="stepper">
+            <button type="button" class="step-btn" data-step-target="grape" data-step="-1" aria-label="ブドウ回数を1減らす">−</button>
+            <input type="text" id="grape" inputmode="numeric" pattern="[0-9]*" placeholder="例52回" autocomplete="off" data-select-all>
+            <button type="button" class="step-btn" data-step-target="grape" data-step="1" aria-label="ブドウ回数を1増やす">＋</button>
+          </div>
         </div>
         <div class="row2 row-diff-cherry" style="margin-top:8px">
           <div>
@@ -1098,16 +1119,27 @@ $("machine").addEventListener("change", updateTables);
    数字がスライダーの上限を超えたら、スライダーは上限で止まる。 */
 var SLIDER_PAIRS = [["games","gamesRange"],["big","bigRange"],["reg","regRange"],
   ["grapeGames","grapeGamesRange"],["grape","grapeRange"]];
+/* 10000のような5桁以上は数字を少し縮めて、右端まで欄の中に収める。
+   4桁以下は元の大きさのまま */
+function fitNumberInput(el){
+  var len = String(el.value).trim().length;
+  el.classList.toggle("fit-5", len === 5);
+  el.classList.toggle("fit-6", len >= 6);
+}
 function syncSliderFromNumber(numId, rangeId){
   var v = parseFloat($(numId).value);
   var r = $(rangeId);
   r.value = isNaN(v) ? 0 : Math.max(0, Math.min(Number(r.max), v));
+  fitNumberInput($(numId));
 }
 function syncAllSliders(){
   SLIDER_PAIRS.forEach(function(pair){ syncSliderFromNumber(pair[0], pair[1]); });
 }
 SLIDER_PAIRS.forEach(function(pair){
-  $(pair[1]).addEventListener("input", function(){ $(pair[0]).value = $(pair[1]).value; });
+  $(pair[1]).addEventListener("input", function(){
+    $(pair[0]).value = $(pair[1]).value;
+    fitNumberInput($(pair[0]));
+  });
   $(pair[0]).addEventListener("input", function(){ syncSliderFromNumber(pair[0], pair[1]); });
 });
 
