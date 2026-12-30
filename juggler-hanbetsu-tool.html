@@ -132,6 +132,38 @@
   .btn-primary{background:var(--gold);color:var(--gold-ink);border:none;border-radius:12px;font-size:1.05rem;font-weight:800;padding:12px 8px}
   .btn-secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;font-size:1.05rem;font-weight:700;padding:12px 8px}
   .btn-primary:active,.btn-secondary:active{transform:translateY(1px)}
+  /* 記録のコピー／共有／貼り付け読み込み。判別・履歴の行の下に小さく1行だけ置く。
+     「貼り付けて読み込む」は押した時点でクリップボードを読んでそのまま
+     読み込む。文字を見たり直したりしたい時だけ、横の「編集」で
+     貼り付け欄を開く（普段は閉じて画面を圧迫しない）。
+     共有は「記録をコピー」の横に、iPhoneの共有マークだけの小さいボタンで置く。
+     狭い画面では文字を少し縮めて、1行に収める */
+  .record-row{display:grid;grid-template-columns:.86fr 1.14fr;gap:8px;margin-top:8px}
+  .record-copy-group,.record-paste-group{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:6px;min-width:0}
+  .btn-record{background:var(--panel2);color:var(--text);border:1px solid var(--line);
+    border-radius:12px;font-size:clamp(.7rem,3.5vw,.98rem);font-weight:700;
+    padding:10px 2px;min-height:48px;min-width:0;white-space:nowrap;letter-spacing:-.02em}
+  .btn-record:active{color:var(--gold);border-color:var(--gold)}
+  .btn-record:disabled{color:var(--sub)}
+  .btn-share{display:grid;place-items:center;padding:0;color:var(--sub)}
+  .btn-share svg{width:22px;height:22px;display:block}
+  #btnEditPaste{color:var(--sub)}
+  #pasteBox{margin-top:8px}
+  #pasteBox[hidden]{display:none}
+  #pasteNote{font-size:.82rem;color:var(--sub);margin:0 0 6px;line-height:1.45}
+  #pasteText{width:100%;background:var(--panel2);color:var(--text);
+    border:1px solid var(--line);border-radius:10px;padding:10px;
+    font:inherit;font-size:.95rem;line-height:1.5;resize:vertical;min-height:112px}
+  #pasteText:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:transparent}
+  .paste-actions{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px;margin-top:6px}
+  .paste-actions button{border-radius:10px;padding:8px 4px;font-weight:700;min-height:44px}
+  #btnPasteLoad{background:var(--gold);color:var(--gold-ink);border:none}
+  #btnPasteClear,#btnPasteClose{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+  #btnPasteClear:active,#btnPasteClose:active{color:var(--gold);border-color:var(--gold)}
+  @media (max-width:380px){
+    .record-copy-group{grid-template-columns:minmax(0,1fr) 44px;gap:5px}
+    .record-paste-group{grid-template-columns:minmax(0,1fr) 46px;gap:5px}
+  }
   #msg{display:none;margin-top:10px;padding:9px 11px;border-radius:10px;font-size:.9rem;background:#2a2110;border:1px solid #57450f;color:#ffd76a}
   #msg.err{background:#2c1414;border-color:#5c2323;color:#ff9d9d}
   /* result */
@@ -182,7 +214,7 @@
   .hist-head h2{font-size:1.05rem;margin:0}
   .btn-small{background:transparent;color:var(--sub);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:.85rem;font-weight:700;min-height:40px}
   .btn-small.danger{color:var(--bad);border-color:#5c2323}
-  #histEmpty{color:var(--sub);font-size:.9rem;margin:10px 0 2px}
+  #compareEmpty{color:var(--sub);font-size:.9rem;margin:10px 0 2px}
   .hist-item{display:grid;grid-template-columns:2.6rem 1fr;gap:10px;align-items:center;
     background:var(--panel2);border:1px solid var(--line);border-radius:14px;
     padding:12px 14px;margin-top:8px;width:100%;min-height:82px;text-align:left;color:var(--text)}
@@ -201,6 +233,98 @@
   .hist-legend{white-space:nowrap;font-size:.82rem}
   .hist-del{grid-column:3;background:transparent;border:none;color:var(--sub);font-size:1.1rem;min-height:36px;min-width:44px;padding:2px}
   .hist-wrap{display:grid;grid-template-columns:1fr auto;gap:0;align-items:stretch}
+  /* 履歴の右側: その台の記録コピーと削除を縦に並べる（横幅は固定して
+     台番号・機種名の表示を圧迫しない） */
+  .hist-side{display:flex;flex-direction:column;gap:6px;justify-content:center;
+    padding-left:6px;width:72px;flex:none}
+  .hist-copy{background:var(--panel2);color:var(--sub);border:1px solid var(--line);
+    border-radius:10px;padding:0;font-size:.78rem;font-weight:700;min-height:40px;width:100%;
+    white-space:nowrap}
+  .hist-copy:active{color:var(--gold);border-color:var(--gold)}
+  /* 履歴（自動で残る分）: 判定結果の下に小さく折りたたんで置き、
+     普段は画面を圧迫しない。開くと新しい順に1台2行で並ぶ */
+  #historyDetails summary{
+    list-style:none;background:var(--panel2);border:1px solid var(--line);
+    border-radius:10px;padding:6px 12px;color:var(--text);gap:8px;min-height:44px;
+    font-size:.95rem;font-weight:700}
+  #historyDetails summary::-webkit-details-marker{display:none}
+  #historyDetails summary:active{border-color:var(--gold)}
+  #historyDetails .tri{color:var(--gold);font-size:.9rem;line-height:1;flex:none;
+    transition:transform .15s}
+  #historyDetails[open] .tri{transform:rotate(90deg)}
+  #historyDetails .sum-hint{margin-left:auto;color:var(--sub);font-size:.8rem;font-weight:600;flex:none}
+  #historyDetails .hint-close{display:none}
+  #historyDetails[open] .hint-open{display:none}
+  #historyDetails[open] .hint-close{display:inline}
+  #historyCount{color:var(--sub);font-size:.85rem;font-weight:700}
+  #historyEmpty{color:var(--sub);font-size:.9rem;margin:10px 2px 2px}
+  /* 履歴を開いた時の一行: 左に並び替え、真ん中に機種で絞る、右端に全消去。
+     行を増やさず、スマホでも横にはみ出さないよう真ん中だけ伸縮させる */
+  .history-tools{display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+    align-items:center;gap:6px;margin-top:8px}
+  .history-sort{display:flex;border:1px solid var(--line);border-radius:10px;
+    overflow:hidden;background:var(--panel2)}
+  .history-sort button{border:none;border-radius:0;background:transparent;
+    color:var(--sub);padding:0 8px;min-height:40px;height:40px;
+    font-size:.8rem;font-weight:700;line-height:1;white-space:nowrap}
+  .history-sort button + button{border-left:1px solid var(--line)}
+  .history-sort button.active{background:var(--gold);color:var(--gold-ink)}
+  .history-sort button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+  .history-machine-filter{min-width:0;min-height:40px;height:40px;
+    padding:0 26px 0 8px;border-radius:10px;font-size:.82rem;font-weight:700;
+    text-overflow:ellipsis}
+  .history-machine-filter.filtered{border-color:var(--gold);color:var(--gold)}
+  .history-clear{min-height:40px;height:40px;padding:0 8px;font-size:.8rem;
+    line-height:1;white-space:nowrap}
+  #historyFilterEmpty{color:var(--sub);font-size:.9rem;margin:10px 2px 2px}
+  @media (max-width:380px){
+    .history-tools{gap:5px}
+    .history-sort button{padding:0 6px;font-size:.76rem}
+    .history-machine-filter{padding-left:6px;font-size:.78rem}
+    .history-clear{padding:0 6px;font-size:.76rem}
+  }
+  .history-row{display:grid;grid-template-columns:1fr auto;gap:6px;
+    align-items:stretch;margin-top:6px}
+  /* コピーと削除は右に縦積みして、台の数字が1行に収まる幅を残す */
+  .history-side{display:flex;flex-direction:column;gap:6px;width:64px;flex:none}
+  .history-item{position:relative;background:var(--panel2);border:1px solid var(--line);
+    border-radius:12px;padding:8px 12px;min-height:56px;text-align:left;
+    color:var(--text);min-width:0;touch-action:manipulation}
+  .history-item:active{border-color:var(--gold)}
+  /* 行全体を覆う透明なボタンで入力欄に開く。「比較」バッジだけは
+     その上に置いた別ボタンにして、押しても行が開かないようにする */
+  .history-load{position:absolute;inset:0;width:100%;height:100%;min-height:0;
+    background:transparent;border:none;border-radius:12px;padding:0}
+  .history-load:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+  .history-title-row{position:relative;z-index:1;display:flex;align-items:center;
+    gap:6px;min-width:0;pointer-events:none}
+  .history-title{display:block;flex:1;min-width:0;font-weight:800;font-size:1.04rem;line-height:1.3;
+    overflow-wrap:anywhere}
+  .history-date{flex:none;color:var(--sub);font-size:.78rem;font-weight:700;
+    line-height:1.3;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .history-title .machine{font-weight:700;color:var(--sub);font-size:.88rem;margin-left:8px}
+  .history-title .hist-mark{color:var(--warn);font-size:.95rem;margin-left:6px}
+  /* 「比較／比較中」は同じ場所・同じ大きさの切り替えボタン。
+     入っていない時は薄く、入っている時だけ金色にする */
+  .history-compare-toggle{position:relative;z-index:2;flex:none;pointer-events:auto;
+    min-width:50px;min-height:30px;height:30px;padding:0 6px;border-radius:999px;
+    border:1px solid var(--line);background:transparent;color:var(--sub);
+    font-size:.72rem;font-weight:800;line-height:1;white-space:nowrap}
+  .history-compare-toggle.on{border-color:var(--gold);color:var(--gold);
+    background:#2a2110}
+  .history-compare-toggle:active{border-color:var(--gold);color:var(--gold)}
+  .history-compare-toggle:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+  .history-sub{position:relative;z-index:1;display:block;margin-top:1px;
+    color:var(--sub);font-size:.86rem;pointer-events:none;
+    font-variant-numeric:tabular-nums;line-height:1.4}
+  .history-sub .p{color:var(--good);font-weight:800}
+  .history-copy{flex:1;background:var(--panel2);color:var(--sub);border:1px solid var(--line);
+    border-radius:10px;padding:0;font-size:.78rem;font-weight:700;min-height:40px;width:100%;
+    white-space:nowrap}
+  .history-copy:active{color:var(--gold);border-color:var(--gold)}
+  .history-del{background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+    color:var(--sub);font-size:1rem;min-height:38px;width:100%;padding:2px}
+  .history-del:active{color:var(--bad);border-color:#5c2323}
   table{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:6px;font-variant-numeric:tabular-nums}
   th,td{border:1px solid var(--line);padding:5px 4px;text-align:center}
   th{background:var(--panel2);color:var(--sub)}
@@ -478,7 +602,27 @@
 
     <div class="actions">
       <button type="button" class="btn-primary" id="btnJudge">判別する</button>
-      <button type="button" class="btn-secondary" id="btnAdd">履歴に入れる</button>
+      <button type="button" class="btn-secondary" id="btnAdd">比較に入れる</button>
+    </div>
+    <div class="record-row">
+      <div class="record-copy-group">
+        <button type="button" class="btn-record" id="btnCopyRecord">記録をコピー</button>
+        <button type="button" class="btn-record btn-share" id="btnShareRecord" aria-label="記録を共有（Xやメモなど、共有先に出るアプリへ送る）" title="記録を共有"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 15V3.5"/><path d="M8.2 7 12 3.2 15.8 7"/><path d="M9 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-3"/></svg></button>
+      </div>
+      <div class="record-paste-group">
+        <button type="button" class="btn-record" id="btnPasteClipboard">貼り付けて読み込む</button>
+        <button type="button" class="btn-record" id="btnEditPaste" aria-expanded="false" aria-controls="pasteBox">編集</button>
+      </div>
+    </div>
+    <div id="pasteBox" hidden>
+      <p id="pasteNote"></p>
+      <label for="pasteText">記録の文字</label>
+      <textarea id="pasteText" rows="5" placeholder="ここに記録を貼り付けてください" autocomplete="off"></textarea>
+      <div class="paste-actions">
+        <button type="button" id="btnPasteLoad">読み込む</button>
+        <button type="button" id="btnPasteClear">消す</button>
+        <button type="button" id="btnPasteClose">閉じる</button>
+      </div>
     </div>
     <div id="msg" role="status"></div>
   </section>
@@ -504,6 +648,32 @@
     <div class="grape-note" id="grapeNote"></div>
   </section>
 
+  <section class="panel fold-panel" aria-label="履歴">
+    <details id="historyDetails">
+      <summary><span class="tri" aria-hidden="true">▶</span><span>履歴 <span id="historyCount"></span></span><span class="sum-hint hint-open">タップで開く</span><span class="sum-hint hint-close">タップで閉じる</span></summary>
+      <p id="historyEmpty">まだ履歴がありません。「判別する」を押すと、台番号がなくても仮番号で自動で残ります。</p>
+      <div class="history-tools" id="historyTools" style="display:none">
+        <div class="history-sort" role="group" aria-label="履歴の並び順">
+          <button type="button" id="btnHistorySortNew" class="active" aria-pressed="true">新しい順</button><button type="button" id="btnHistorySortHigh" aria-pressed="false">高設定順</button>
+        </div>
+        <select class="history-machine-filter" id="historyMachineFilter" aria-label="履歴を機種で絞る">
+          <option value="">全機種</option>
+          <option value="gogo">ゴーゴー3</option>
+          <option value="my6">マイⅥ/Ⅴ</option>
+          <option value="neoim">ネオアイム</option>
+          <option value="ultra">ウルトラ</option>
+          <option value="mr">ミスター</option>
+          <option value="girls">ガールズSS</option>
+          <option value="happy">ハッピーVⅢ</option>
+          <option value="funky">ファンキー2</option>
+        </select>
+        <button type="button" class="btn-small history-clear" id="btnClearHistory" aria-label="履歴を全て消す" title="履歴を全て消す">全消去</button>
+      </div>
+      <p id="historyFilterEmpty" style="display:none">この機種の履歴はありません。「全機種」に戻すと、他の履歴が見えます。</p>
+      <div id="historyList"></div>
+    </details>
+  </section>
+
   <section class="panel ref-panel" aria-label="この機種の参考確率">
     <div class="tables-head">
       <h2>参考確率</h2>
@@ -515,14 +685,14 @@
     <div id="tables"></div>
   </section>
 
-  <section class="panel" aria-label="履歴ランキング">
+  <section class="panel" aria-label="比較ランキング">
     <div class="hist-head">
-      <h2>履歴ランキング <span id="histCount" class="small"></span></h2>
-      <button type="button" class="btn-small" id="btnClearHist" style="display:none">全消去</button>
+      <h2>比較ランキング <span id="compareCount" class="small"></span></h2>
+      <button type="button" class="btn-small" id="btnClearCompare" style="display:none">比較を空にする</button>
     </div>
     <p class="note hist-legend">1,000回転以上が上、未満（△）は下・タップで入力欄へ</p>
-    <p id="histEmpty">まだ台が入っていません。台番号と数字を入れて「履歴に入れる」を押すと、ここに並びます。</p>
-    <div id="histList"></div>
+    <p id="compareEmpty">まだ比較に入れた台がありません。判別した台で「比較に入れる」を押すと、ここに並びます。台番号がなくても仮番号のまま入れられます。</p>
+    <div id="compareList"></div>
   </section>
 
 </main>
@@ -594,10 +764,16 @@
       <div class="help-page active" data-title="使い方">
         <h3 class="help-section">入力の仕方</h3>
         <ul>
-          <li>機種・台番号を選び、<strong>総回転数・BIG・REG</strong>を入れて「判別する」</li>
+          <li>機種を選び、<strong>総回転数・BIG・REG</strong>を入れて「判別する」。台番号は空欄のままでも判別できます</li>
           <li>数字はスライダーで大まかに合わせ、数字の両脇の<strong>−／＋ボタン</strong>で微調整できます。タップで1ずつ動き、<strong>長押しすると押している間ずっと増減し続けます</strong>（長く押すほど速くなります）。指を離すかボタンからずらすと止まります。万一止まらない時は、もう一度そのボタンをタップするか、数字欄を触ると止まります。数字欄をタップすると中身が全部選択されるので、そのまま打てば上書きできます</li>
-          <li>台を比べる時は「履歴に入れる」でランキングに並びます</li>
-          <li>同じ機種・同じ台番号は、新しい数字で上書きします</li>
+          <li><strong>「判別する」を押すと、自動で履歴に残ります。</strong>台番号がなくても「仮1」「仮2」と仮番号が付きます。同じ台の数字を直して判別し直すと、履歴は増えずに新しい数字へ更新されます</li>
+          <li>履歴は、判定結果の下の「<strong>履歴</strong>」をタップすると開きます。各行に日付が付き、上の「<strong>新しい順／高設定順</strong>」で並びを変えたり、機種で絞ったりできます。高設定順でも<strong>1,000回転未満（△）は下</strong>に回ります。行をタップすると、その台の数字が入力欄に開きます。各行の「<strong>比較</strong>」は、押すと比較ランキングに入って「<strong>比較中</strong>」になり、もう一度押すと比較から外れます。右端の「<strong>全消去</strong>」は、機種で絞っていても<strong>履歴だけ</strong>を全部消します。比較ランキングに入れた台は残るので、良い台の記録を残したい時は先に比較へ入れてください</li>
+          <li>台同士を比べたい時は「<strong>比較に入れる</strong>」を押してください。比較ランキングに並びます。台番号が空欄でも、仮番号のまま比較に入れられます。後から本当の台番号を入れて判別し直すと、仮番号と置き換わります</li>
+          <li>別の台を新しく調べる時は、台番号を変えて判別するか、「リセット」で数字を空にしてから入れてください（機種はそのまま残ります）。番号を打ち間違えた台は、履歴の✕で消せます</li>
+          <li>比較ランキングの✕は、比較から外すだけです。履歴にあれば履歴には残ります。履歴の✕は、履歴から消すだけです。比較に入れた台は比較ランキングに残ります</li>
+          <li>「<strong>記録をコピー</strong>」を押すと、今の台の記録が文字でコピーされます。チャットなどにそのまま貼って残せます。履歴や比較ランキングの各台の「コピー」でも、その台の記録をコピーできます</li>
+          <li>「記録をコピー」の横の<strong>共有ボタン</strong>（箱から矢印が出た印）を押すと、スマホの共有画面が出て、今の台の記録をXやメモなど、共有先に出てくるアプリへそのまま送れます。共有画面が使えない時は、自動でコピーに切り替わります。履歴の台を送りたい時は、その行をタップして入力欄に開いてから共有ボタンを押してください</li>
+          <li>記録をコピーした状態で「<strong>貼り付けて読み込む</strong>」を押すと、クリップボードの文字をそのまま読み込んで判定し直します。「4000回転 BIG15 REG15」のような書き方や、順番が違ったり余分な文章が混ざっていても、読み取れる項目だけ入ります（読めなかった項目は空欄になります）。文字を見たり直したりしたい時は、横の「<strong>編集</strong>」で欄を開いて確認し、「読み込む」を押してください。数字だけ直したい時は、読み込んだ後に上のスライダー・＋−ボタン・数字欄でも直せます</li>
           <li><strong>1,000回転未満</strong>は「まだ判断できません」。数字は参考表示です</li>
         </ul>
         <h4>ブドウは、自分が回した回転数とセットで</h4>
@@ -616,6 +792,18 @@
           <li>ただし差枚にはボーナスの引きも入っていて、それはBIG・REGの回数としてもう計算に入っています。同じことを二重に数えないため、<strong>差枚の効きには上限を付けて弱めにしています</strong></li>
           <li><strong>数えたブドウと差枚は、両方入れたら両方使います。</strong>数えた区間が短い時は差枚の方が効き、区間が長くなるほど数えたブドウの方が効きます</li>
           <li>差枚からブドウの回数を計算する時、チェリーを狙って打っていたかどうかで出てくる枚数が変わります。そのため入力欄に「チェリーを狙っていた？」という選択欄があります。差枚を入れる時は、狙っていたかどうかを選んでください</li>
+        </ul>
+        <h4>履歴と比較</h4>
+        <ul>
+          <li>台番号を入れていない台は「<strong>仮1</strong>」「<strong>仮2</strong>」と表示されます。「判別する」を押すと、自動で履歴に残ります</li>
+          <li>比べたい台だけ「<strong>比較に入れる</strong>」や履歴の「<strong>比較</strong>」で、比較ランキングに入れてください</li>
+          <li>履歴を消しても、比較に入れた台は比較ランキングに残ります</li>
+        </ul>
+        <h4>記録のやり取り</h4>
+        <ul>
+          <li>「<strong>記録をコピー</strong>」や横の共有ボタンで、今の台の記録を文字で送れます。履歴や比較ランキングの各台からもコピーできます</li>
+          <li>コピーした記録は「<strong>貼り付けて読み込む</strong>」で読み込めます。文字を見たり直したりする時は、横の「<strong>編集</strong>」を使ってください</li>
+          <li>区間の回転数・ブドウ回数が<strong>0</strong>の時は、数えていないものとして扱われます</li>
         </ul>
       </div>
       <div class="help-page" data-title="計算の仕方">
@@ -689,16 +877,34 @@ var DATA = {
    現実寄りの配分を内部で固定して計算する（画面には出さない）。 */
 var FIXED_PRIOR = [35,28,18,10,5,4];
 
-var histEntries = [];   // {id, machine, tai, games, big, reg, grapeGames, grape, diff, style}
+/* 履歴と比較（ランキング）は分ける。
+   判別したら自動で履歴に残る（台番号がなくても仮番号が付く）。
+   比べたい台だけ「比較に入れる」や履歴行の「比較」で inCompare が付き、
+   ランキングに並ぶ。履歴を全消去しても、比較に入れた台は
+   inHistory だけが外れて比較ランキングに残る。
+   {id, machine, tai, provisional, inHistory, inCompare, games, big, reg,
+    grapeGames, grape, diff, style, date, updatedAt} */
+var histEntries = [];
 var nextId = 1;
+var nextProvisional = 1; // 次に付ける仮番号。消した台の番号は再利用しない
+var currentId = null;    // 今入力欄で開いている／直近に判別した台の id
 var lastEntry = null; // 直近に判別した入力
+var recordDate = null; // 貼り付け・履歴から読み込んだ記録の日付（"2026/12/31"）。無ければコピーした日
+var historySort = "new"; // 履歴の並び順: "new"（新しい順）/ "high"（高設定順）
+var historyMachineFilter = ""; // 履歴を絞る機種。空なら全機種
 
 var HIST_KEY = "juggler-hanbetsu-history-v1";
+var PROV_KEY = "juggler-hanbetsu-provisional-v1";
 function saveHist(){
-  try { localStorage.setItem(HIST_KEY, JSON.stringify(histEntries)); } catch (e) {}
+  try {
+    localStorage.setItem(HIST_KEY, JSON.stringify(histEntries));
+    localStorage.setItem(PROV_KEY, String(nextProvisional));
+  } catch (e) {}
 }
 function loadHist(){
   try {
+    var savedProv = parseInt(localStorage.getItem(PROV_KEY), 10);
+    if (!isNaN(savedProv) && savedProv > nextProvisional) nextProvisional = savedProv;
     var raw = localStorage.getItem(HIST_KEY);
     if (!raw) return;
     var arr = JSON.parse(raw);
@@ -710,12 +916,102 @@ function loadHist(){
     histEntries.forEach(function(e){
       if (typeof e.id !== "number") e.id = nextId;
       if (e.id >= nextId) nextId = e.id + 1;
-      if (e.grapeGames === undefined) e.grapeGames = null;
-      if (e.grape === undefined) e.grape = null;
+      /* 区間の回転数・ブドウ回数の0は未入力として扱う
+         （スライダーや−ボタンで0に戻した時も、空欄と同じ） */
+      if (e.grapeGames === undefined || e.grapeGames === 0) e.grapeGames = null;
+      if (e.grape === undefined || e.grape === 0) e.grape = null;
       if (e.diff === undefined) e.diff = null;
       if (!e.style) e.style = "normal";
+      if (typeof e.date !== "string") e.date = null;
+      if (typeof e.provisional !== "number") e.provisional = null;
+      if (e.provisional !== null && e.provisional >= nextProvisional)
+        nextProvisional = e.provisional + 1;
+      /* 履歴と比較を分ける前の記録は、ランキングに入っていた台。
+         消さずに比較へ残し、履歴側にもそのまま引き継ぐ */
+      if (typeof e.inCompare !== "boolean") e.inCompare = true;
+      if (typeof e.inHistory !== "boolean") e.inHistory = true;
+      if (typeof e.updatedAt !== "number") e.updatedAt = 0;
     });
+    /* 履歴にも比較にも入っていない記録は、どこにも出ないので残さない */
+    histEntries = histEntries.filter(function(e){ return e.inHistory || e.inCompare; });
   } catch (e) {}
+}
+
+/* 台の呼び名。本当の台番号があれば「123番台」、なければ「仮1」 */
+function entryName(e){
+  if (e.tai) return e.tai + "番台";
+  if (e.provisional) return "仮" + e.provisional;
+  return "台番号なし";
+}
+function findEntry(id){
+  var found = null;
+  histEntries.forEach(function(x){ if (x.id === id) found = x; });
+  return found;
+}
+
+/* 入力を履歴へ残す（判別・比較・貼り付け読み込みで共通）。
+   同じ台の数字を直して判別し直したら、増やさずに更新する。
+   台番号を別の番号に変えたら、別の台として新しく残す。
+   opts.compare: 比較ランキングにも入れる
+   opts.fresh:   貼り付け読み込み用。今開いている台とは別の記録として扱い、
+                 同じ機種・同じ台番号の台がある時だけその台を更新する */
+function upsertEntry(input, opts){
+  opts = opts || {};
+  var match = null;
+  if (input.tai){
+    histEntries.forEach(function(x){
+      if (x.machine === input.machine && x.tai === input.tai) match = x;
+    });
+  }
+  var current = (!opts.fresh && currentId !== null) ? findEntry(currentId) : null;
+  var entry = {
+    machine: input.machine,
+    tai: input.tai,
+    games: input.games, big: input.big, reg: input.reg,
+    grapeGames: input.grapeGames, grape: input.grape,
+    diff: input.diff, style: input.style,
+    inHistory: true,
+    date: recordDate || todayStr(),
+    updatedAt: Date.now()
+  };
+  if (match && (!current || match.id !== current.id)){
+    /* 同じ機種・同じ台番号の台が既にある。その台を新しい数字に更新する。
+       今開いているのが仮番号の台なら、それはこの台のことなので
+       仮番号の記録は残さずに合流させる */
+    entry.id = match.id;
+    entry.provisional = match.provisional;
+    entry.inCompare = match.inCompare || !!opts.compare ||
+      (current && !current.tai ? current.inCompare : false);
+    histEntries = histEntries.filter(function(x){
+      return !(current && !current.tai && x.id === current.id);
+    }).map(function(x){ return x.id === entry.id ? entry : x; });
+  } else if (current &&
+             !(input.tai && current.tai && input.tai !== current.tai)){
+    /* 今開いている台の直し。台番号を後から入れたら仮番号と置き換わる
+       （仮番号自体は覚えておき、番号を消したら元に戻る）。
+       台番号欄を空にしただけでは、付いている番号は消さない */
+    entry.id = current.id;
+    entry.tai = input.tai || current.tai;
+    entry.provisional = current.provisional ||
+      (entry.tai ? null : nextProvisional++);
+    entry.inCompare = current.inCompare || !!opts.compare;
+    histEntries = histEntries.map(function(x){
+      return x.id === entry.id ? entry : x;
+    });
+  } else {
+    entry.id = nextId++;
+    entry.provisional = input.tai ? null : nextProvisional++;
+    entry.inCompare = !!opts.compare;
+    histEntries.push(entry);
+  }
+  /* 機種で絞っている時に別の機種を判別したら、判別した台が
+     履歴で隠れてしまわないよう絞り込みを外す */
+  if (historyMachineFilter && entry.machine !== historyMachineFilter)
+    historyMachineFilter = "";
+  currentId = entry.id;
+  lastEntry = entry;
+  saveHist();
+  return entry;
 }
 
 function $(id){ return document.getElementById(id); }
@@ -723,9 +1019,10 @@ function esc(s){ return String(s).replace(/[&<>"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function fmtPct(p){ return (p < 0.05 && p > 0) ? "0.1%未満" : p.toFixed(1) + "%"; }
 
-/* 区間付きで数えたブドウだけが計算に入る（ブドウ回数だけでは割合が分からない）。 */
+/* 区間付きで数えたブドウだけが計算に入る（ブドウ回数だけでは割合が分からない）。
+   区間の回転数・ブドウ回数のどちらも、0は未入力として扱う。 */
 function hasCountedGrape(e){
-  return e.grape !== null && e.grape !== undefined &&
+  return e.grape !== null && e.grape !== undefined && e.grape > 0 &&
          e.grapeGames !== null && e.grapeGames !== undefined && e.grapeGames > 0;
 }
 
@@ -814,14 +1111,21 @@ function readInputs(){
   var grapeGamesStr = $("grapeGames").value.trim();
   var grapeStr = $("grape").value.trim();
   var diffStr = $("diff").value.trim();
+  /* 区間の回転数・ブドウ回数は、0に戻したら空欄（未入力）と同じにする。
+     片方だけ0より大きい数が入っている時は、今まで通り注意が出る */
+  function grapeInput(str){
+    if (str === "") return null;
+    var v = parseFloat(str);
+    return v === 0 ? null : v;
+  }
   return {
     machine: $("machine").value,
     tai: $("tai").value.trim(),
     games: isNaN(games) ? null : games,
     big: isNaN(big) ? 0 : big,
     reg: isNaN(reg) ? 0 : reg,
-    grapeGames: grapeGamesStr === "" ? null : parseFloat(grapeGamesStr),
-    grape: grapeStr === "" ? null : parseFloat(grapeStr),
+    grapeGames: grapeInput(grapeGamesStr),
+    grape: grapeInput(grapeStr),
     diff: diffStr === "" ? null : parseDiff(diffStr),
     style: $("style").value
   };
@@ -831,7 +1135,8 @@ function validate(e){
   if (e.games === null || e.games <= 0) return "総回転数を入れてください。";
   if (e.big < 0 || e.reg < 0) return "BIG・REGは0以上で入れてください。";
   if (e.big + e.reg > e.games) return "BIG＋REGが総回転数を超えています。数字を確認してください。";
-  if (e.grapeGames !== null && (isNaN(e.grapeGames) || e.grapeGames <= 0))
+  /* 区間の回転数0は未入力なので、ここでは止めない */
+  if (e.grapeGames !== null && (isNaN(e.grapeGames) || e.grapeGames < 0))
     return "数えた区間の回転数は1以上で入れてください。";
   if (e.grapeGames !== null && e.grapeGames > e.games)
     return "数えた区間の回転数が総回転数を超えています。総回転数は台の今日の合計、区間の回転数は座ってから自分が回した回数だけです。";
@@ -864,7 +1169,7 @@ function renderResult(entry){
   $("fourPct").textContent = fmtPct(four);
   $("expSetting").textContent = "約" + exp.toFixed(2);
   $("resultMeta").textContent =
-    DATA[entry.machine].short + (entry.tai ? " " + entry.tai + "番" : "") +
+    DATA[entry.machine].short + " " + entryName(entry) +
     "・" + entry.games.toLocaleString() + "回転";
 
   var total = entry.big + entry.reg;
@@ -932,11 +1237,11 @@ function renderResult(entry){
       entry.grape + "回 / " + entry.grapeGames.toLocaleString() + "回転",
       entry.grape > 0 ? "1/" + (entry.grapeGames / entry.grape).toFixed(2) : "—",
       entry.grapeGames < 300 ? "区間が短め・効き小さめ" : ""));
-  } else if (entry.grape !== null && entry.grape !== undefined){
+  } else if (entry.grape !== null && entry.grape !== undefined && entry.grape > 0){
     grapeIncomplete = true;
     notes.push(grapeRow("ブドウ", entry.grape + "回", "計算外",
       "区間の回転数も入れてください"));
-  } else if (entry.grapeGames !== null && entry.grapeGames !== undefined){
+  } else if (entry.grapeGames !== null && entry.grapeGames !== undefined && entry.grapeGames > 0){
     grapeIncomplete = true;
     notes.push(grapeRow("区間", entry.grapeGames.toLocaleString() + "回転", "計算外",
       "ブドウ回数も入れてください"));
@@ -955,13 +1260,44 @@ function renderResult(entry){
   return { probs: probs, high: high };
 }
 
-function renderHistory(){
-  var scored = histEntries.map(function(e){
+function scoredEntries(list){
+  return list.map(function(e){
     var probs = calcProbs(e);
     var exp = 0;
     for (var i = 0; i < 6; i++) exp += (i + 1) * probs[i] / 100;
     return { e: e, high: probs[4] + probs[5], exp: exp };
-  }).sort(function(a, b){
+  });
+}
+
+/* 履歴の各行に出す日付。今年の分は「12/31」、年が違う分は
+   「2025/12/31」と年も付ける。日付が残っていない古い記録は、
+   更新時刻から出し、それも無ければ「日付なし」と正直に出す */
+function historyDateInfo(e){
+  var full = e.date;
+  if (!full && e.updatedAt > 0){
+    var d = new Date(e.updatedAt);
+    full = d.getFullYear() + "/" +
+      (d.getMonth() < 9 ? "0" : "") + (d.getMonth() + 1) + "/" +
+      (d.getDate() < 10 ? "0" : "") + d.getDate();
+  }
+  if (!full) return { short: "日付なし", full: "日付なし" };
+  var m = /^(\d{4})\/(\d{1,2})\/(\d{1,2})$/.exec(full);
+  if (!m) return { short: full, full: full };
+  var year = Number(m[1]);
+  return {
+    short: (year === new Date().getFullYear() ? "" : year + "/") +
+      Number(m[2]) + "/" + Number(m[3]),
+    full: full
+  };
+}
+
+/* 履歴（自動で残る全台）と、比較ランキング
+   （「比較に入れる」を押した台だけ・高設定の可能性順）を描く。
+   履歴の並び替えと機種の絞り込みは履歴だけに効き、
+   比較ランキングは今まで通り全台から並べる */
+function renderHistory(){
+  var compare = histEntries.filter(function(e){ return e.inCompare; });
+  var scored = scoredEntries(compare).sort(function(a, b){
     /* 1,000回転以上の台を上に、未満の台は下に回す。
        それぞれの中では高設定の可能性が高い順（表示の%は変えない）。 */
     var aUnder = a.e.games < 1000 ? 1 : 0;
@@ -969,27 +1305,27 @@ function renderHistory(){
     return aUnder - bUnder || b.high - a.high || b.exp - a.exp;
   });
 
-  $("histCount").textContent = histEntries.length ? "（" + histEntries.length + "台）" : "";
-  $("histEmpty").style.display = histEntries.length ? "none" : "block";
-  $("btnClearHist").style.display = histEntries.length ? "block" : "none";
+  $("compareCount").textContent = compare.length ? "（" + compare.length + "台）" : "";
+  $("compareEmpty").style.display = compare.length ? "none" : "block";
+  $("btnClearCompare").style.display = compare.length ? "block" : "none";
 
   var html = "";
   scored.forEach(function(item, idx){
     var e = item.e;
-    /* 見出しだけ: 順位・台番号・機種・高設定% の固定2行。
+    /* 見出しだけ: 順位・台番号（仮番号）・機種・高設定% の固定2行。
        回転数などの細かい数字はタップして入力欄で見る。
        1,000回転未満は長い文ではなく△1つ（意味は見出し下の1行）。 */
     var under = e.games < 1000;
     html += '<div class="hist-wrap">' +
       '<button type="button" class="hist-item" data-load="' + e.id + '" aria-label="' +
-        esc(e.tai) + '番台 ' + esc(DATA[e.machine].short) +
+        esc(entryName(e)) + ' ' + esc(DATA[e.machine].short) +
         ' 高設定 ' + fmtPct(item.high) +
         (under ? '、1,000回転未満でまだ判断できません' : '') +
         '。入力欄に戻す">' +
         '<span class="rank' + (idx === 0 ? " top" : "") + '">' + (idx + 1) +
           '<small>位</small></span>' +
         '<span class="hist-main">' +
-          '<span class="hist-title">' + esc(e.tai) + '番台' +
+          '<span class="hist-title">' + esc(entryName(e)) +
             '<span class="machine">' + esc(DATA[e.machine].short) + '</span>' +
             (under ? '<span class="hist-mark" aria-hidden="true">△</span>' : '') +
             '</span>' +
@@ -997,20 +1333,137 @@ function renderHistory(){
             '<span class="p">' + fmtPct(item.high) + '</span></span>' +
         '</span>' +
       '</button>' +
-      '<button type="button" class="hist-del" data-del="' + e.id +
-        '" aria-label="' + esc(e.tai) + '番を履歴から消す">✕</button>' +
+      '<div class="hist-side">' +
+        '<button type="button" class="hist-copy" data-copy="' + e.id +
+          '" aria-label="' + esc(entryName(e)) + 'の記録をコピー">コピー</button>' +
+        '<button type="button" class="hist-del" data-remove-compare="' + e.id +
+          '" aria-label="' + esc(entryName(e)) +
+          (e.inHistory ? 'を比較から外す（履歴には残ります）' : 'を比較ランキングから消す') +
+          '">✕</button>' +
+      '</div>' +
     '</div>';
   });
-  $("histList").innerHTML = html;
+  $("compareList").innerHTML = html;
+
+  /* 履歴: 機種で絞り、新しい順／高設定順で並べる。
+     高設定順でも比較ランキングと同じく、1,000回転未満（△）は
+     下に回してから高設定の可能性が高い順にする */
+  var historyEntries = histEntries.filter(function(e){ return e.inHistory; });
+  var visibleEntries = historyMachineFilter
+    ? historyEntries.filter(function(e){ return e.machine === historyMachineFilter; })
+    : historyEntries;
+  var logScored = scoredEntries(visibleEntries).sort(function(a, b){
+    if (historySort === "high"){
+      var aUnder = a.e.games < 1000 ? 1 : 0;
+      var bUnder = b.e.games < 1000 ? 1 : 0;
+      return aUnder - bUnder || b.high - a.high || b.exp - a.exp ||
+        b.e.updatedAt - a.e.updatedAt || b.e.id - a.e.id;
+    }
+    return b.e.updatedAt - a.e.updatedAt || b.e.id - a.e.id;
+  });
+  $("btnHistorySortNew").className = historySort === "new" ? "active" : "";
+  $("btnHistorySortNew").setAttribute("aria-pressed", historySort === "new" ? "true" : "false");
+  $("btnHistorySortHigh").className = historySort === "high" ? "active" : "";
+  $("btnHistorySortHigh").setAttribute("aria-pressed", historySort === "high" ? "true" : "false");
+  $("historyMachineFilter").value = historyMachineFilter;
+  $("historyMachineFilter").className =
+    "history-machine-filter" + (historyMachineFilter ? " filtered" : "");
+  $("historyCount").textContent = !historyEntries.length ? "" :
+    historyMachineFilter
+      ? "（" + visibleEntries.length + "/" + historyEntries.length + "件）"
+      : "（" + historyEntries.length + "件）";
+  $("historyEmpty").style.display = historyEntries.length ? "none" : "block";
+  $("historyTools").style.display = historyEntries.length ? "grid" : "none";
+  $("historyFilterEmpty").style.display =
+    historyEntries.length && !visibleEntries.length ? "block" : "none";
+
+  var logHtml = "";
+  logScored.forEach(function(item){
+    var e = item.e;
+    var under = e.games < 1000;
+    var dateInfo = historyDateInfo(e);
+    logHtml += '<div class="history-row">' +
+      '<div class="history-item">' +
+        '<button type="button" class="history-load" data-load="' + e.id + '" aria-label="' +
+          esc(entryName(e)) + ' ' + esc(DATA[e.machine].short) + ' ' +
+          esc(dateInfo.full) + ' ' +
+          e.games.toLocaleString() + '回転 BIG' + e.big + ' REG' + e.reg +
+          ' 高設定 ' + fmtPct(item.high) +
+          (e.inCompare ? '、比較ランキングに入っています' : '') +
+          (under ? '、1,000回転未満でまだ判断できません' : '') +
+          '。入力欄に開く"></button>' +
+        '<span class="history-title-row">' +
+          '<span class="history-title" aria-hidden="true">' + esc(entryName(e)) +
+            '<span class="machine">' + esc(DATA[e.machine].short) + '</span>' +
+            (under ? '<span class="hist-mark">△</span>' : '') +
+          '</span>' +
+          '<button type="button" class="history-compare-toggle' +
+            (e.inCompare ? ' on' : '') + '" data-toggle-compare="' + e.id +
+            '" aria-pressed="' + (e.inCompare ? 'true' : 'false') +
+            '" aria-label="' + esc(entryName(e)) +
+            (e.inCompare ? 'を比較ランキングから外す' : 'を比較ランキングに入れる') +
+            '">' + (e.inCompare ? '比較中' : '比較') + '</button>' +
+          '<span class="history-date" aria-hidden="true">' + esc(dateInfo.short) + '</span>' +
+        '</span>' +
+        '<span class="history-sub" aria-hidden="true">' + e.games.toLocaleString() + '回転' +
+          ' BIG' + e.big + ' REG' + e.reg +
+          ' 高設定<span class="p">' + fmtPct(item.high) + '</span></span>' +
+      '</div>' +
+      '<div class="history-side">' +
+        '<button type="button" class="history-copy" data-copy="' + e.id +
+          '" aria-label="' + esc(entryName(e)) + 'の記録をコピー">コピー</button>' +
+        '<button type="button" class="history-del" data-del-history="' + e.id +
+          '" aria-label="' + esc(entryName(e)) + 'を履歴から消す' +
+          (e.inCompare ? '（比較ランキングには残ります）' : '') + '">✕</button>' +
+      '</div>' +
+    '</div>';
+  });
+  $("historyList").innerHTML = logHtml;
 
   Array.prototype.forEach.call(document.querySelectorAll("[data-load]"), function(btn){
     btn.addEventListener("click", function(){ loadEntry(Number(btn.getAttribute("data-load"))); });
   });
-  Array.prototype.forEach.call(document.querySelectorAll("[data-del]"), function(btn){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-toggle-compare]"), function(btn){
     btn.addEventListener("click", function(){
-      var id = Number(btn.getAttribute("data-del"));
-      histEntries = histEntries.filter(function(e){ return e.id !== id; });
+      var entry = findEntry(Number(btn.getAttribute("data-toggle-compare")));
+      if (entry) entry.inCompare = !entry.inCompare;
       renderHistory();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-remove-compare]"), function(btn){
+    btn.addEventListener("click", function(){
+      var entry = findEntry(Number(btn.getAttribute("data-remove-compare")));
+      if (entry){
+        if (entry.inHistory){
+          entry.inCompare = false;
+        } else {
+          /* 履歴に無い台は、比較から外すと記録自体を消す */
+          histEntries = histEntries.filter(function(e){ return e.id !== entry.id; });
+          if (currentId === entry.id) currentId = null;
+        }
+      }
+      renderHistory();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-del-history]"), function(btn){
+    btn.addEventListener("click", function(){
+      var entry = findEntry(Number(btn.getAttribute("data-del-history")));
+      if (entry){
+        if (entry.inCompare){
+          /* 比較に入れた台は、履歴から消しても比較ランキングに残す */
+          entry.inHistory = false;
+        } else {
+          histEntries = histEntries.filter(function(e){ return e.id !== entry.id; });
+          if (currentId === entry.id) currentId = null;
+        }
+      }
+      renderHistory();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function(btn){
+    btn.addEventListener("click", function(){
+      var entry = findEntry(Number(btn.getAttribute("data-copy")));
+      if (entry) copyRecordText(buildRecordText(entry, entry.date || todayStr()), btn, null);
     });
   });
   saveHist();
@@ -1018,24 +1471,26 @@ function renderHistory(){
 }
 
 function loadEntry(id){
-  var e = null;
-  histEntries.forEach(function(x){ if (x.id === id) e = x; });
+  var e = findEntry(id);
   if (!e) return;
   $("machine").value = e.machine;
+  /* 仮番号の台は台番号欄を空欄で開く。本当の番号を入れて判別し直すと
+     仮番号と置き換わる */
   $("tai").value = e.tai;
   $("games").value = e.games;
   $("big").value = e.big;
   $("reg").value = e.reg;
-  $("grapeGames").value = (e.grapeGames === null || e.grapeGames === undefined) ? "" : e.grapeGames;
-  $("grape").value = e.grape === null ? "" : e.grape;
-  if (e.grapeGames !== null && e.grapeGames !== undefined ||
-      e.grape !== null || e.diff !== null) $("grapeDetails").open = true;
+  $("grapeGames").value = e.grapeGames > 0 ? e.grapeGames : "";
+  $("grape").value = e.grape > 0 ? e.grape : "";
+  if (e.grapeGames > 0 || e.grape > 0 || e.diff !== null) $("grapeDetails").open = true;
   $("diff").value = e.diff === null ? "" : String(e.diff).replace("-", "−");
   updateDiffSignBtn();
   $("style").value = e.style;
   syncAllSliders();
   updateTables();
+  currentId = e.id;
   lastEntry = e;
+  recordDate = e.date || null;
   renderResult(e);
   hideMsg();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1060,89 +1515,125 @@ function updateTables(){
   if (typeof renderMachineHelp === "function") renderMachineHelp();
 }
 
-/* 入力と判別結果を最初の状態に戻す（履歴は消さない） */
+/* 入力と判別結果を空に戻す（履歴・比較は消さない）。
+   別の台を新しく調べる時の入口でもあるので、機種はそのまま残す */
 $("btnReset").addEventListener("click", function(){
-  $("machine").selectedIndex = 0;
   $("tai").value = ""; $("games").value = ""; $("big").value = ""; $("reg").value = "";
   $("grapeGames").value = ""; $("grape").value = ""; $("diff").value = "";
   updateDiffSignBtn();
   $("style").value = "normal";
   $("grapeDetails").open = false;
+  $("pasteText").value = "";
+  closePasteBox();
   syncAllSliders();
   updateTables();
+  currentId = null;
   lastEntry = null;
+  recordDate = null;
   $("result").style.display = "none";
   hideMsg();
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
+/* 判別したら、そのまま履歴に自動で残す。台番号がなくても仮番号が付く。
+   同じ台の数字を直して判別し直したら、履歴は増えずに更新される */
 $("btnJudge").addEventListener("click", function(){
-  var e = readInputs();
-  var err = validate(e);
+  var input = readInputs();
+  var err = validate(input);
   if (err){ showMsg(err, true); return; }
   hideMsg();
-  lastEntry = e;
-  renderResult(e);
+  var entry = upsertEntry(input, {});
+  renderResult(entry);
+  renderHistory();
   $("result").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
+/* 比べたい台だけ比較ランキングに入れる。台番号が空でも仮番号のまま入る */
 $("btnAdd").addEventListener("click", function(){
-  var e = readInputs();
-  if (!e.tai){ showMsg("履歴に入れるには台番号を入れてください。", true); $("tai").focus(); return; }
-  var err = validate(e);
+  var input = readInputs();
+  var err = validate(input);
   if (err){ showMsg(err, true); return; }
-
-  var existing = null;
-  histEntries.forEach(function(x){
-    if (x.machine === e.machine && x.tai === e.tai) existing = x;
-  });
-  if (existing){
-    e.id = existing.id;
-    histEntries = histEntries.map(function(x){ return x.id === e.id ? e : x; });
-  } else {
-    e.id = nextId++;
-    histEntries.push(e);
-  }
-  lastEntry = e;
-  renderResult(e);
+  var entry = upsertEntry(input, { compare: true });
+  renderResult(entry);
   var scored = renderHistory();
   var rank = 0;
-  scored.forEach(function(item, idx){ if (item.e.id === e.id) rank = idx + 1; });
+  scored.forEach(function(item, idx){ if (item.e.id === entry.id) rank = idx + 1; });
   var grapeWarn = "";
-  if (e.grape !== null && !hasCountedGrape(e))
+  if (entry.grape > 0 && !hasCountedGrape(entry))
     grapeWarn = "ブドウは区間の回転数（自分が回した回数）がないため計算に入れていません。";
-  else if (e.grape === null && e.grapeGames !== null)
+  else if (!(entry.grape > 0) && entry.grapeGames > 0)
     grapeWarn = "区間の回転数だけではブドウを計算に入れていません。ブドウ回数も入れてください。";
-  showMsg(e.tai + "番を履歴に" + (existing ? "上書き" : "入れ") + "ました（" +
-    histEntries.length + "台中 " + rank + "位）。" + grapeWarn + "次の台をどうぞ。", false);
+  showMsg(entryName(entry) + "を比較に入れました（" +
+    scored.length + "台中 " + rank + "位）。" + grapeWarn + "次の台をどうぞ。", false);
 
   /* 次の台をすぐ入れられるよう数字だけ空にする（機種はそのまま） */
   $("tai").value = ""; $("games").value = ""; $("big").value = ""; $("reg").value = "";
   $("grapeGames").value = ""; $("grape").value = ""; $("diff").value = "";
   updateDiffSignBtn();
   syncAllSliders();
+  currentId = null; // 次の台は別の台として履歴に残す
+  recordDate = null; // 次の台は今日の記録として扱う
   $("tai").focus();
 });
 
-var clearArmed = false, clearTimer = null;
-$("btnClearHist").addEventListener("click", function(){
-  var btn = $("btnClearHist");
-  if (!clearArmed){
-    clearArmed = true;
-    btn.textContent = "本当に全消去？";
-    btn.className = "btn-small danger";
-    clearTimer = setTimeout(function(){
-      clearArmed = false; btn.textContent = "全消去"; btn.className = "btn-small";
-    }, 4000);
-    return;
-  }
-  clearTimeout(clearTimer);
-  clearArmed = false;
-  btn.textContent = "全消去"; btn.className = "btn-small";
-  histEntries = [];
+/* 全消去は2回押しで確定する。比較を空にしても履歴は残り、
+   履歴を全消去しても比較に入れた台は比較ランキングに残る */
+function armClearButton(btnId, label, action, confirmLabel){
+  var armed = false, timer = null;
+  var baseClass = $(btnId).className;
+  $(btnId).addEventListener("click", function(){
+    var btn = $(btnId);
+    if (!armed){
+      armed = true;
+      btn.textContent = confirmLabel || "本当に消しますか？";
+      btn.className = baseClass + " danger";
+      timer = setTimeout(function(){
+        armed = false; btn.textContent = label; btn.className = baseClass;
+      }, 4000);
+      return;
+    }
+    clearTimeout(timer);
+    armed = false;
+    btn.textContent = label; btn.className = baseClass;
+    action();
+  });
+}
+armClearButton("btnClearCompare", "比較を空にする", function(){
+  /* 履歴に無い台は、比較を空にすると記録自体を消す */
+  histEntries = histEntries.filter(function(e){ return e.inHistory; });
+  histEntries.forEach(function(e){ e.inCompare = false; });
+  if (currentId !== null && !findEntry(currentId)) currentId = null;
   renderHistory();
-  showMsg("履歴を全て消しました。", false);
+  showMsg(histEntries.length
+    ? "比較ランキングを空にしました。履歴には残っています。"
+    : "比較ランキングを空にしました。", false);
 });
+/* 履歴の並び替えと機種の絞り込み。比較ランキングには効かない */
+$("btnHistorySortNew").addEventListener("click", function(){
+  historySort = "new";
+  renderHistory();
+});
+$("btnHistorySortHigh").addEventListener("click", function(){
+  historySort = "high";
+  renderHistory();
+});
+$("historyMachineFilter").addEventListener("change", function(){
+  historyMachineFilter = $("historyMachineFilter").value;
+  renderHistory();
+});
+armClearButton("btnClearHistory", "全消去", function(){
+  /* 比較に入れた台は残し、履歴からだけ外す。
+     良い台の記録を比較ランキングに残したまま履歴を空にできる */
+  histEntries = histEntries.filter(function(e){ return e.inCompare; });
+  histEntries.forEach(function(e){ e.inHistory = false; });
+  if (currentId !== null && !findEntry(currentId)) currentId = null;
+  historySort = "new";
+  historyMachineFilter = "";
+  renderHistory();
+  showMsg(histEntries.length
+    ? "履歴を全て消しました。比較ランキングは残っています。"
+    : "履歴を全て消しました。", false);
+}, "全消去する？");
 
 $("machine").addEventListener("change", updateTables);
 
@@ -1725,6 +2216,466 @@ document.addEventListener("keydown", function(ev){
   if (ev.key === "Escape") closeHelp();
   else if (ev.key === "ArrowLeft") showHelpPage(helpPage - 1);
   else if (ev.key === "ArrowRight") showHelpPage(helpPage + 1);
+});
+
+/* ===== 記録のコピー／貼り付け読み込み =====
+   コピーは段落に分けた読みやすい形で出す。読み込み側はその形に
+   固定せず、「4000回転 BIG15 REG15」「総回転数 4000、ビッグ15、
+   レグ15」「差枚-500」「ブドウ52/300」のような書き方や、順番違い・
+   余分な文章が混ざっていても、読み取れる項目だけ拾う。
+   読めなかった項目は空欄にし、全部失敗にはしない。
+   差枚が書かれていない時は空欄のまま（0と誤認しない）。 */
+
+/* RECORD-IO-START（画面に触らない部分。ここだけ切り出して確認できる） */
+function todayStr(){
+  var d = new Date();
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  return d.getFullYear() + "/" + pad(d.getMonth() + 1) + "/" + pad(d.getDate());
+}
+
+function buildRecordText(entry, dateStr){
+  var probs = calcProbs(entry);
+  var high = probs[4] + probs[5];
+  var lines = ["【ジャグラー記録】", "日付：" + dateStr,
+    "機種：" + DATA[entry.machine].name];
+  if (entry.tai) lines.push("台番号：" + entry.tai);
+  else if (entry.provisional) lines.push("台番号：仮" + entry.provisional + "（仮番号）");
+  lines.push("総回転数：" + entry.games);
+  lines.push("BIG：" + entry.big);
+  lines.push("REG：" + entry.reg);
+  if (entry.diff !== null && entry.diff !== undefined)
+    lines.push("差枚：" + entry.diff);
+  if (entry.grapeGames > 0)
+    lines.push("区間回転数：" + entry.grapeGames);
+  if (entry.grape > 0)
+    lines.push("ブドウ回数：" + entry.grape);
+  /* チェリー狙いは差枚の計算に使う時だけ意味があるので、
+     差枚がある時か、狙っていた時だけ書く */
+  if ((entry.diff !== null && entry.diff !== undefined) || entry.style === "cherry")
+    lines.push("チェリー狙い：" + (entry.style === "cherry" ? "狙っていた" : "狙っていなかった"));
+  lines.push("高設定の可能性：" + high.toFixed(1) + "%");
+  return lines.join("\n");
+}
+
+/* 全角の数字・英字・記号やマイナスの種類、カンマ入り数字をそろえる */
+function normalizeRecordText(text){
+  var roman = {"Ⅰ":"I","Ⅱ":"II","Ⅲ":"III","Ⅳ":"IV","Ⅴ":"V","Ⅵ":"VI",
+    "Ⅶ":"VII","Ⅷ":"VIII","Ⅸ":"IX","Ⅹ":"X","Ⅺ":"XI","Ⅻ":"XII"};
+  return String(text)
+    .replace(/[Ⅰ-Ⅻ]/g, function(c){ return roman[c] || c; })
+    .replace(/[！-～]/g, function(c){
+      return String.fromCharCode(c.charCodeAt(0) - 0xFEE0);
+    })
+    .replace(/　/g, " ")
+    .replace(/[−－–—―]/g, "-")
+    .replace(/(\d),(?=\d)/g, "$1");
+}
+
+function parseRecordText(rawText){
+  var text = normalizeRecordText(rawText);
+  var p = { machine:null, tai:null, games:null, big:null, reg:null,
+    diff:null, grapeGames:null, grape:null, style:null, date:null };
+  function num(m){ return m ? parseInt(m[1], 10) : null; }
+  /* ラベルと数字の間は「：」「は」などの短い区切りだけ許す。
+     値が空欄の行で次の行の数字を拾ってしまわないため */
+  var SEP = "\\s*(?:は|が|:|=)?\\s*";
+
+  /* 日付 */
+  var dm = text.match(/(\d{4})[\/\-年](\d{1,2})[\/\-月](\d{1,2})日?/);
+  if (dm){
+    var mo = parseInt(dm[2], 10), da = parseInt(dm[3], 10);
+    if (mo >= 1 && mo <= 12 && da >= 1 && da <= 31)
+      p.date = dm[1] + "/" + (mo < 10 ? "0" : "") + mo + "/" + (da < 10 ? "0" : "") + da;
+  }
+
+  /* 機種: 「機種：」の行があればその中を優先し、無ければ本文で最初に出た機種名 */
+  var aliases = [
+    ["girls", /ジャグラーガールズ|ガールズ/],
+    ["ultra", /ウルトラミラクル|ウルトラ/],
+    ["mr",    /ミスター/],
+    ["happy", /ハッピー/],
+    ["funky", /ファンキー/],
+    ["gogo",  /ゴーゴー|GOGO/i],
+    ["my6",   /マイジャグラー|マイジャグ|マイVI|マイ6/],
+    ["neoim", /ネオアイム|アイム/]
+  ];
+  function findMachine(scope){
+    var best = null, bestIdx = Infinity;
+    aliases.forEach(function(pair){
+      var m = scope.match(pair[1]);
+      if (m && m.index < bestIdx){ bestIdx = m.index; best = pair[0]; }
+    });
+    return best;
+  }
+  var machineLine = text.match(new RegExp("機種" + SEP + "([^\\n、,]+)"));
+  p.machine = (machineLine && findMachine(machineLine[1])) || findMachine(text);
+
+  /* 台番号 */
+  p.tai = num(text.match(new RegExp("台番号" + SEP + "(\\d+)"))) ||
+          num(text.match(/(\d+)\s*番台/)) ||
+          num(text.match(/台\s*(\d+)\s*番/)) ||
+          num(text.match(/(?:^|\n)\s*台\s*[:=]\s*(\d+)/));
+  if (p.tai !== null) p.tai = String(p.tai);
+
+  /* 区間の回転数とブドウ（総回転数より先に拾い、取り違えを防ぐ） */
+  p.grapeGames = num(text.match(new RegExp("区間(?:の)?回転数" + SEP + "(\\d+)"))) ||
+                 num(text.match(new RegExp("区間" + SEP + "(\\d+)\\s*回転"))) ||
+                 num(text.match(new RegExp("数えた(?:区間|回転数)" + SEP + "(\\d+)")));
+  p.grape = num(text.match(new RegExp("ブドウ回数" + SEP + "(\\d+)")));
+  /* 「ブドウ52/300」「ブドウ52回/300回転」。「ブドウ確率 1/6.02」のような
+     確率の書き方は、回数と区間ではないので拾わない
+     （区間は回数より大きく、20回転以上ある時だけ） */
+  var ratio = text.match(new RegExp("ブドウ" + SEP + "(\\d+)\\s*回?\\s*\\/\\s*(\\d+)\\s*(?:回転)?"));
+  if (ratio){
+    var gCount = parseInt(ratio[1], 10), gGames = parseInt(ratio[2], 10);
+    if (gGames >= 20 && gGames > gCount){
+      if (p.grape === null) p.grape = gCount;
+      if (p.grapeGames === null) p.grapeGames = gGames;
+    }
+  }
+  /* 「300回転でブドウ52」「300回転中ブドウ52」の形 */
+  if (p.grapeGames === null || p.grape === null){
+    var rev = text.match(new RegExp(
+      "(\\d+)\\s*回転(?:中|で|回して|の間)\\s*[、,]?\\s*ブドウ" + SEP + "(\\d+)"));
+    if (rev){
+      if (p.grapeGames === null) p.grapeGames = parseInt(rev[1], 10);
+      if (p.grape === null) p.grape = parseInt(rev[2], 10);
+    }
+  }
+  /* 「ブドウ52回」「ブドウ52」だけの形（確率の 1/6 は拾わない） */
+  if (p.grape === null)
+    p.grape = num(text.match(new RegExp("ブドウ" + SEP + "(\\d+)(?!\\d)(?!\\s*\\/)(?!\\.\\d)")));
+
+  /* 総回転数: ラベル付きを優先し、無ければ「4000回転」「4000G」。
+     区間の回転数やブドウの区間は取り除いてから探し、取り違えない */
+  p.games = num(text.match(new RegExp("総回転数" + SEP + "(\\d+)"))) ||
+            num(text.match(new RegExp("総回転" + SEP + "(\\d+)"))) ||
+            num(text.match(new RegExp("ゲーム数" + SEP + "(\\d+)")));
+  if (p.games === null){
+    var cleaned = text
+      .replace(new RegExp("区間(?:の)?回転数" + SEP + "\\d+", "g"), " ")
+      .replace(new RegExp("区間" + SEP + "\\d+\\s*回転", "g"), " ")
+      .replace(new RegExp("ブドウ" + SEP + "\\d+\\s*回?\\s*\\/\\s*\\d+\\s*(?:回転)?", "g"), " ")
+      .replace(new RegExp("\\d+\\s*回転(?:中|で|回して|の間)[^\\n、。]{0,10}ブドウ" + SEP + "\\d+", "g"), " ");
+    p.games = num(cleaned.match(new RegExp("回転数" + SEP + "(\\d+)"))) ||
+              num(cleaned.match(/(\d+)\s*回転/)) ||
+              num(cleaned.match(/(\d+)\s*ゲーム/)) ||
+              num(cleaned.match(/(\d+)\s*G(?![A-Za-z])/));
+  }
+
+  /* BIG・REG: 「BIG15」「ビッグ15」「B15」など。
+     「BIG 1/240」のような確率の書き方は拾わない */
+  function bonusCount(labelRe, shortRe){
+    var re = new RegExp("(?:" + labelRe + ")" + SEP + "(\\d+)", "gi");
+    var m;
+    while ((m = re.exec(text)) !== null){
+      var after = text.charAt(m.index + m[0].length);
+      if (after !== "/" && after !== ".") return parseInt(m[1], 10);
+    }
+    return num(text.match(shortRe));
+  }
+  p.big = bonusCount("BIG|ビッグ", /(?:^|[\s、,])B\s*[:=]?\s*(\d+)(?![\d\/])/);
+  p.reg = bonusCount("REG|レギュラー|レグ", /(?:^|[\s、,])R\s*[:=]?\s*(\d+)(?![\d\/])/);
+
+  /* 差枚: 「差枚-500」「差枚：500」「差枚マイナス500」「+500枚」「500枚マイナス」。
+     書かれていない・不明の時は null のまま（0にしない） */
+  var diffM = text.match(new RegExp("差枚数?" + SEP + "(マイナス|プラス)?\\s*([+-]?\\d+)"));
+  if (diffM){
+    var dv = parseInt(diffM[2], 10);
+    if (diffM[1] === "マイナス") dv = -Math.abs(dv);
+    if (diffM[1] === "プラス") dv = Math.abs(dv);
+    p.diff = dv;
+  } else {
+    var diffAlt = text.match(/([+-]\d+)\s*枚/) ||
+                  text.match(/(\d+)\s*枚\s*(プラス|マイナス)/);
+    if (diffAlt){
+      p.diff = diffAlt[2]
+        ? (diffAlt[2] === "マイナス" ? -1 : 1) * parseInt(diffAlt[1], 10)
+        : parseInt(diffAlt[1], 10);
+    }
+  }
+
+  /* チェリー狙い: 否定を先に見る */
+  if (/狙っていなかった|狙ってなかった|狙っていない|狙ってない|狙わず|チェリー狙い\s*[:=]?\s*(?:なし|無し|無|していない)/.test(text))
+    p.style = "normal";
+  else if (/狙っていた|狙ってた|狙っている|チェリーを狙って|チェリー狙い/.test(text))
+    p.style = "cherry";
+
+  /* 区間の回転数・ブドウ回数の0は未入力（手入力の0と同じ扱い） */
+  if (p.grapeGames === 0) p.grapeGames = null;
+  if (p.grape === 0) p.grape = null;
+
+  return p;
+}
+/* RECORD-IO-END */
+
+/* コピーできた合図はボタン自体に出す（履歴から押した時も、その場で分かる） */
+function flashCopyBtn(btn){
+  if (!btn) return;
+  var original = btn.getAttribute("data-label") || btn.textContent;
+  btn.setAttribute("data-label", original);
+  btn.textContent = "コピー済み";
+  if (btn._copyTimer) clearTimeout(btn._copyTimer);
+  btn._copyTimer = setTimeout(function(){ btn.textContent = original; }, 1800);
+}
+function legacyCopyText(text){
+  try {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    var ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  } catch (e) { return false; }
+}
+function copyRecordText(text, btn, successMsg){
+  function done(ok){
+    if (ok){
+      flashCopyBtn(btn);
+      if (successMsg) showMsg(successMsg, false);
+    } else {
+      /* 自動コピーが使えない環境では、文字を欄に出して長押しで
+         コピーしてもらう（記録自体は失われない） */
+      openPasteBox(true);
+      $("pasteText").value = text;
+      try { $("pasteText").select(); } catch (e) {}
+      showMsg("自動でコピーできませんでした。下の欄の文字を長押ししてコピーしてください。", true);
+      $("pasteBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(
+      function(){ done(true); },
+      function(){ done(legacyCopyText(text)); });
+  } else {
+    done(legacyCopyText(text));
+  }
+}
+
+/* 今の入力欄の記録を文字にする（コピーと共有で同じ文を使う）。
+   入力が足りなければ理由を出して null を返す */
+function currentRecordText(){
+  var e = readInputs();
+  var err = validate(e);
+  if (err){ showMsg(err, true); return null; }
+  /* 判別済みの仮番号の台なら、記録にも仮番号を付ける */
+  var current = currentId !== null ? findEntry(currentId) : null;
+  if (!e.tai && current && !current.tai) e.provisional = current.provisional;
+  return buildRecordText(e, recordDate || todayStr());
+}
+
+/* 共有ボタン: スマホの共有画面（Web Share API）を開いて、記録の文字を
+   Xやメモなど、共有先に出るアプリへそのまま渡す。
+   共有画面が使えない環境（PCや一部のアプリ内ブラウザ）では、
+   今まで通りのコピーに切り替えて、記録が失われないようにする。
+   共有画面を自分で閉じた時（AbortError）は、何もしない */
+function shareRecordText(text){
+  var canShare = false;
+  try {
+    canShare = !!(navigator.share &&
+      (!navigator.canShare || navigator.canShare({ text: text })));
+  } catch (e) { canShare = false; }
+  if (!canShare){
+    copyRecordText(text, null,
+      "この画面では共有が使えないので、記録をコピーしました。貼り付けて送れます。");
+    return;
+  }
+  function shareFailed(err){
+    if (err && err.name === "AbortError") return;
+    copyRecordText(text, null,
+      "共有画面を開けなかったので、記録をコピーしました。貼り付けて送れます。");
+  }
+  try {
+    var result = navigator.share({ text: text });
+    if (result && result.catch) result.catch(shareFailed);
+  } catch (err) { shareFailed(err); }
+}
+
+$("btnCopyRecord").addEventListener("click", function(){
+  var text = currentRecordText();
+  if (text !== null)
+    copyRecordText(text, $("btnCopyRecord"),
+      "記録をコピーしました。チャットなどにそのまま貼れます。");
+});
+$("btnShareRecord").addEventListener("click", function(){
+  var text = currentRecordText();
+  if (text !== null) shareRecordText(text);
+});
+
+/* 入力欄は普段は出さない。「貼り付けて読み込む」を押した時点で
+   クリップボードを読んでそのまま読み込み、読めない時・空の時・
+   読み取れる項目がない時だけ欄を開いて手で貼り付け・編集できるようにする。
+   横の小さい「編集」で開いた時は、貼り付けても自動では読み込まず、
+   文字を直してから「読み込む」を押す形にする */
+var pasteEditMode = false;
+function openPasteBox(editMode){
+  pasteEditMode = !!editMode;
+  $("pasteBox").hidden = false;
+  $("btnEditPaste").setAttribute("aria-expanded", "true");
+  $("pasteNote").textContent = pasteEditMode
+    ? "貼り付けても自動では読み込みません。文字を直してから「読み込む」を押してください。書き方が少し違っていても、読み取れる項目だけ入力します。"
+    : "貼り付けると自動で読み込みます。手で文字を直した時は「読み込む」を押してください。書き方が少し違っていても、読み取れる項目だけ入力します。";
+}
+function closePasteBox(){
+  $("pasteBox").hidden = true;
+  $("btnEditPaste").setAttribute("aria-expanded", "false");
+  pasteEditMode = false;
+}
+$("btnEditPaste").addEventListener("click", function(){
+  if ($("pasteBox").hidden){
+    openPasteBox(true);
+    var ta = $("pasteText");
+    focusNoScroll(ta);
+    if (ta.value) { try { ta.select(); } catch (e) {} }
+  } else {
+    closePasteBox();
+  }
+});
+$("btnPasteClose").addEventListener("click", closePasteBox);
+$("btnPasteClear").addEventListener("click", function(){
+  $("pasteText").value = "";
+  focusNoScroll($("pasteText"));
+});
+
+/* 「貼り付けて読み込む」: 押した時点でクリップボードの文字を読み取って
+   自動で読み込む。iPhoneでは、貼り付けを許可する小さな表示が出ることがある。
+   読めなかった時は入力欄を開き、そこへ手で貼り付けてもらう */
+var pasteReading = false;
+$("btnPasteClipboard").addEventListener("click", function(){
+  if (pasteReading) return;
+  var btn = $("btnPasteClipboard");
+  function fallback(msg, text){
+    openPasteBox(false);
+    if (text !== null && text !== undefined) $("pasteText").value = text;
+    var ta = $("pasteText");
+    focusNoScroll(ta);
+    if (ta.value) { try { ta.select(); } catch (e) {} }
+    showMsg(msg, true);
+    $("pasteBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  if (!navigator.clipboard || !navigator.clipboard.readText){
+    fallback("この画面ではクリップボードを直接読めませんでした。下の欄に記録を貼り付けてください。", null);
+    return;
+  }
+  pasteReading = true;
+  btn.disabled = true;
+  var original = btn.textContent;
+  btn.textContent = "読み込み中…";
+  function done(){
+    pasteReading = false;
+    btn.disabled = false;
+    btn.textContent = original;
+  }
+  navigator.clipboard.readText().then(function(text){
+    done();
+    if (!text || !text.trim()){
+      fallback("クリップボードが空でした。下の欄に記録を貼り付けてください。", null);
+    } else if (importRecordText(text)){
+      /* 読み込めた文字は欄にも残しておき、「編集」で開けば見直せる */
+      $("pasteText").value = text;
+      closePasteBox();
+    } else {
+      fallback("クリップボードの文字から読み取れる数字がありませんでした。下の欄で直して「読み込む」を押してください。", text);
+    }
+  }, function(){
+    done();
+    fallback("クリップボードを読めませんでした。下の欄に記録を貼り付けてください。", null);
+  });
+});
+
+/* 読み取れた項目だけ入力欄へ入れる。読めなかった項目は空欄にし、
+   機種だけは空欄にできないので、読めなければ今の選択のままにする */
+function applyParsedRecord(p){
+  var labels = [];
+  if (p.machine) labels.push("機種");
+  if (p.tai !== null) labels.push("台番号");
+  if (p.games !== null) labels.push("総回転数");
+  if (p.big !== null) labels.push("BIG");
+  if (p.reg !== null) labels.push("REG");
+  if (p.diff !== null) labels.push("差枚");
+  if (p.grapeGames !== null) labels.push("区間回転数");
+  if (p.grape !== null) labels.push("ブドウ回数");
+  if (p.style) labels.push("チェリー狙い");
+  /* 数字が1つも読めなければ、今の入力を消さずに知らせるだけにする */
+  var hasNumber = p.tai !== null || p.games !== null || p.big !== null ||
+    p.reg !== null || p.diff !== null || p.grapeGames !== null || p.grape !== null;
+  if (!hasNumber){
+    showMsg("読み取れる数字がありませんでした。記録の文字を貼り付けてください。", true);
+    return false;
+  }
+
+  if (p.machine) $("machine").value = p.machine;
+  $("tai").value = p.tai === null ? "" : p.tai;
+  $("games").value = p.games === null ? "" : p.games;
+  $("big").value = p.big === null ? "" : p.big;
+  $("reg").value = p.reg === null ? "" : p.reg;
+  $("grapeGames").value = p.grapeGames === null ? "" : p.grapeGames;
+  $("grape").value = p.grape === null ? "" : p.grape;
+  $("diff").value = p.diff === null ? "" : String(p.diff).replace("-", "−");
+  updateDiffSignBtn();
+  $("style").value = p.style || "normal";
+  if (p.grapeGames !== null || p.grape !== null || p.diff !== null || p.style === "cherry")
+    $("grapeDetails").open = true;
+  recordDate = p.date;
+  syncAllSliders();
+  updateTables();
+
+  var input = readInputs();
+  var err = validate(input);
+  if (err){
+    currentId = null;
+    lastEntry = null;
+    $("result").style.display = "none";
+    showMsg("読み込みました（" + labels.join("・") + "）。" + err, true);
+  } else {
+    /* 貼り付けて読み込んだ台も、判別した台として履歴に自動で残す。
+       同じ機種・同じ台番号の台が既にあれば、その台を更新する */
+    var entry = upsertEntry(input, { fresh: true });
+    var res = renderResult(entry);
+    renderHistory();
+    showMsg("読み込みました（" + labels.join("・") + "）。" + entryName(entry) +
+      "として履歴に残しました。高設定の可能性は" + fmtPct(res.high) + "です。", false);
+  }
+  return true;
+}
+/* 同じ文字を続けて二重に読み込まないための歯止め。
+   貼り付けは環境によって下の2つの知らせが両方来ることがあり、
+   そのまま2回読み込むと仮番号の履歴が増えてしまう */
+var lastImportText = null, lastImportAt = 0;
+function importRecordText(text){
+  if (!text || !text.trim()) return false;
+  var now = Date.now();
+  if (text === lastImportText && now - lastImportAt < 1000) return true;
+  if (!applyParsedRecord(parseRecordText(text))) return false;
+  lastImportText = text;
+  lastImportAt = now;
+  return true;
+}
+function importFromPaste(){
+  if (importRecordText($("pasteText").value)) closePasteBox();
+}
+$("btnPasteLoad").addEventListener("click", importFromPaste);
+/* 貼り付けた時点で自動で読み込む（貼り付けが終わってから中身を読む）。
+   ただし「編集」で開いた時は、文字を見たり直したりする間は読み込まず、
+   「読み込む」ボタンを押した時だけ読み込む */
+$("pasteText").addEventListener("paste", function(){
+  if (!pasteEditMode) setTimeout(importFromPaste, 0);
+});
+/* キーボードのクリップボードから入れた文字は、環境によって
+   「貼り付け」として伝わらず、まとまった文字の入力として来る。
+   その場合も貼り付けと同じ扱いにして自動で読み込む。
+   1文字ずつの手入力では自動で読み込まない */
+$("pasteText").addEventListener("input", function(ev){
+  var type = ev.inputType || "";
+  if (!pasteEditMode &&
+      (type === "insertFromPaste" || type === "insertFromDrop" ||
+       (type === "insertText" && ev.data && ev.data.length >= 15)))
+    setTimeout(importFromPaste, 0);
 });
 
 loadHist();
