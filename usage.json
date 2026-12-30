@@ -2,8 +2,8 @@
   "service": "Muse",
   "plan": "Free",
   "period": "Weekly",
-  "usedPercent": 9,
-  "leftPercent": 91,
+  "usedPercent": 15,
+  "leftPercent": 85,
   "resetAt": "2027-01-04T09:50:00+09:00",
-  "updatedAt": "2026-12-29T10:00:35.108205+09:00"
+  "updatedAt": "2026-12-30T09:50:05.920508+09:00"
 }
